@@ -10,6 +10,10 @@ bcrypt==5.0.0  # used directly in auth.py (passlib 1.7.4 breaks with bcrypt >= 4
 PyJWT==2.8.0
 motor==3.7.1
 httpx==0.25.2
+# Form bodies (request.form()) — the OAuth token/revoke endpoints (§92) are
+# form-encoded per RFC 6749. Starlette only *asserts* it at parse time, so a
+# missing install is a 500 on the first form request, not an import error.
+python-multipart==0.0.32
 # Web Push (PWA notifications) via VAPID. Optional at runtime — the notifications
 # layer degrades gracefully if it's missing or VAPID keys are unset. Transactional
 # email (forgot-password, digest) uses the stdlib smtplib, so needs no extra dep.

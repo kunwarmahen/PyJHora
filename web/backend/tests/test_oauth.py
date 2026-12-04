@@ -442,3 +442,14 @@ def test_decision_route_needs_a_session(http, monkeypatch):
     monkeypatch.delitem(main.app.dependency_overrides, main.get_current_user, raising=False)
     r = http.post("/api/oauth/authorize/decision", json={"params": {}, "approve": True})
     assert r.status_code in (401, 403)
+
+
+def test_form_parsing_dependency_is_pinned():
+    """The token endpoint parses a form body, which Starlette can only do with
+    python-multipart — and it checks that at request time, not import time. It
+    was in the dev venv but not requirements.txt, so every test passed and the
+    deployed /api/oauth/token answered 500 to Gemini (§92)."""
+    import os
+    import re
+    req = open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "requirements.txt")).read()
+    assert re.search(r"^python-multipart==", req, re.M)

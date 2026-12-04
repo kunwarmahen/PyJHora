@@ -9203,3 +9203,12 @@ token alongside OAuth, include dynamic client registration, tokens last until re
   all three modes). Dev mode has no OAuth: the issuer is the CRA origin, which doesn't proxy
   `/api`. Wire rows n/a: engine, compute, AI tool, prompt (auth, not a capability); dashboard search
   (Settings tabs aren't indexed); Essentials/Everything (Settings is in both).
+- **Follow-up, same day: deployed, Gemini signed in and was dropped back on its connect dialog.**
+  The live `/api/oauth/token` was a **500 for every request**, even an unsupported grant type,
+  which fails on the first line. Cause: `request.form()` needs `python-multipart`, which Starlette
+  checks only at request time. It was in the dev venv but **not in `requirements.txt`**, so every
+  test passed and the image didn't have it. Pinned `python-multipart==0.0.32` (the tested venv's
+  version); `test_form_parsing_dependency_is_pinned` guards it. Found by replaying Gemini's side
+  against the live site (register the six Google redirects → check → token): every step answered
+  as expected except the token endpoint. NAS container logs need `sudo docker` (password),
+  so they weren't reachable from a non-interactive session.
