@@ -1420,7 +1420,11 @@
         "devSummary": "For developers: Claude Code, Cursor and scripts",
         "devClaudeCode": "Claude Code, in a terminal:",
         "devJson": "Apps configured with a JSON file (Cursor and others):",
-        "safety": "Access is read-only: an app can read your charts but can never change or delete anything. The token works like a password, so don't share it. Revoke it above at any time and that app loses access immediately. Your privacy choices in Settings → AI apply here too: unless you allow them, the app never receives birth dates, times, places or full names — profiles appear under their nickname."
+        "safety": "Access is read-only: an app can read your charts but can never change or delete anything. The token works like a password, so don't share it. Revoke it above at any time and that app loses access immediately. Your privacy choices in Settings → AI apply here too: unless you allow them, the app never receives birth dates, times, places or full names — profiles appear under their nickname.",
+        "oauthTitle": "Apps that sign in for you (Gemini, claude.ai, ChatGPT)",
+        "oauthBody": "Many apps only need the address. Add it as a custom connector or MCP server, leave any client ID and secret boxes empty, and the app opens a page here where you sign in and choose which profiles it may see:",
+        "oauthAfter": "Nothing to copy or paste: the app gets its own token, listed below as a “Connected app”. Revoke it there to disconnect.",
+        "tokenRoute": "Apps that ask for a token or a header instead follow the three steps below."
       },
       "scopeLabel": "Profiles this token can see",
       "scopeAll": "All profiles, including ones you add later",
@@ -1433,7 +1437,8 @@
       "scopeCancel": "Cancel",
       "scopeError": "Could not update the token's profiles",
       "scopeOnly": "Only the profiles I tick below",
-      "scopePickOne": "Tick at least one profile."
+      "scopePickOne": "Tick at least one profile.",
+      "oauthBadge": "Connected app"
     },
     "theme_light": "Light",
     "theme_dark": "Dark",
@@ -2920,6 +2925,7 @@
       "calendarFeed": "Can I see my upcoming periods in my own calendar?",
       "calendarPeriods": "Can I get Rahu Kalam in my phone's calendar?",
       "apiAccess": "Can I connect my charts to an AI app like Claude or Setu?",
+      "connectByAddress": "Can I connect Gemini, ChatGPT or claude.ai with just the address, without a token?",
       "apiAccessProfiles": "Can I let an AI app see only some of my profiles?",
       "featPredictions": "What is a Topic Reading?",
       "featStart": "What is the “Start here” page?"
@@ -3018,7 +3024,8 @@
       "whatIsAyanamsa": "Vedic astrology measures the zodiac against the fixed stars, and the stars have slowly drifted from where Western astrology's zodiac starts. The ayanamsa is how big that drift is taken to be, and different schools use slightly different values — which is why two apps can put a planet a degree apart, or even in a different nakshatra. This app defaults to True Chitra (a precise form of Lahiri) with mean Rahu and Ketu, which matches Jagannatha Hora. You can pick another — plain Lahiri, KP, Raman and others — in Settings → General → Ayanamsa.",
       "calendarFeed": "Yes. Settings → Calendar gives you a subscription link for Google Calendar, Apple Calendar or Outlook, carrying your chart's upcoming events — bhukti changes, Sade Sati boundaries, your solar return, slow-planet ingresses and eclipses on your birth stars. It refreshes by itself about twice a day. Anyone who has the link can see the feed (calendar apps can't log in), so keep it private.",
       "calendarPeriods": "Yes. Settings → Calendar has a second subscription link, separate from your chart's, that puts each day's Rahu Kalam, Yamaganda and Gulika Kalam into your calendar as timed events for the next 45 days — the same three listed under Periods to avoid on Today. They are worked out from sunrise and sunset where you are now (your current location), not where you were born, so set your location first and update it when you travel.",
-      "apiAccess": "Yes. Settings → API access creates a personal token, and the steps there connect any AI app that supports MCP servers (Claude, Cursor, Setu and others) by pasting in this site's address and the token, with nothing to install. The same token works for scripts against the read-only API. It acts as you, so treat it like a password; you can revoke it there at any time. Nothing reached this way can change your data. The app is treated like a cloud AI: birth dates, times, places and full names stay back unless you allow them in Settings → AI, and each profile appears under its nickname.",
+      "apiAccess": "Yes. Settings → API access creates a personal token, and the steps there connect any AI app that supports MCP servers (Claude, Cursor, Setu and others) by pasting in this site's address and the token, with nothing to install. Apps that sign in for you, such as Gemini, need only the address (see the next question). The same token works for scripts against the read-only API. It acts as you, so treat it like a password; you can revoke it there at any time. Nothing reached this way can change your data. The app is treated like a cloud AI: birth dates, times, places and full names stay back unless you allow them in Settings → AI, and each profile appears under its nickname.",
+      "connectByAddress": "Yes. In the app, add a custom connector (it may be called an MCP server or connected app) with this site's address followed by /mcp, which Settings → API access shows ready to copy. Leave any client ID and client secret boxes empty. The app opens a page here where you sign in, see which app is asking, choose which profiles it may see, and allow it. Nothing to copy or paste. This is the standard OAuth sign-in that Gemini requires. Behind the scenes the app gets its own token. It is listed under Settings → API access as a “Connected app”, and you revoke it there to disconnect. Everything else is the same as a token you make yourself: read-only, limited to the profiles you chose, and covered by your Settings → AI privacy choices.",
       "apiAccessProfiles": "Yes. When you create a token under Settings → API access, choose “All profiles, including ones you add later” (the default) or “Only the profiles I tick below” and tick one, two or as many as you like. The app then lists only those profiles, and any other profile looks to it as if it doesn't exist. Change it any time with Edit profiles next to the token. You don't need a new token, and the app picks up the change on its next request. With “All”, a profile you add tomorrow is visible straight away. With a list, new profiles stay hidden until you tick them.",
       "featPredictions": "An AI reading of your chart on just one area of life — your life path, career, relationships, health, wealth, education or travel — instead of everything at once. Pick the topic and the AI reads the houses, lords, yogas and running dasha that bear on it; for career it also checks the 10th house counted from the Ghati Lagna, the classical second opinion on rise in standing. Wealth is checked the same way from the Hora Lagna, and education against the D24, the divisional chart for learning. It sits with the Life Report and Full Report in Reports, and every reading is saved to your AI History. Health readings are astrology, not medical advice.",
       "featStart": "The best first stop. It explains four things from your chart in everyday words: your Rising sign (Lagna — how you meet the world), your Moon sign (Rashi — your mind and feelings), your birth star (Nakshatra — the Moon's exact star group, with its traditional symbol and deity), and the chapter of life you're in now (your current dasha period and sub-period, with dates). Each card shows the Sanskrit name beside the plain one, so you'll recognise it on other pages. Nothing on it is written by the AI — it's worked out from your chart instantly — and if your birth time isn't known, it says what can't be stated without it instead of guessing. Underneath are a few questions you can send straight to the AI astrologer."
@@ -3383,11 +3390,7 @@
       "title": "Read the sky like it<br/>was <accent>written for you.</accent>",
       "sub": "{{site}} computes your Vedic chart to the arc-second with the Swiss Ephemeris, then explains it in plain language — with every answer traced back to the classical texts.",
       "seeFree": "See your chart free",
-      "meta": [
-        "True Chitra ayanamsa",
-        "Matches Jagannatha Hora",
-        "50+ classical tools"
-      ]
+      "meta": ["True Chitra ayanamsa", "Matches Jagannatha Hora", "50+ classical tools"]
     },
     "chart": {
       "northAria": "A North Indian style Vedic birth chart",
@@ -3590,5 +3593,24 @@
     "failed": "Failed to search location. Please try again.",
     "found": "Found: {{place}} ({{lat}}, {{lon}})",
     "tip": "Tip: Use format \"City, Country\" (e.g., \"Mumbai, India\", \"New York, USA\")"
+  },
+  "oauth": {
+    "title": "Connect an app",
+    "checking": "Checking the request…",
+    "checkFailed": "Could not check this request. Try connecting again from the app.",
+    "badRequest": "This connection request can't be completed.",
+    "signInFirst": "{{app}} wants to connect to your account. Sign in to continue — you'll come straight back here.",
+    "signIn": "Sign in",
+    "wantsAccess": "wants to read your charts on {{site}}.",
+    "factReadOnly": "Read-only: it can look at the charts you choose below, but never change or delete anything.",
+    "factPrivacy": "Your Settings → AI privacy choices apply: unless you allow them, it never sees birth dates, times, places or full names.",
+    "factRevoke": "It appears under Settings → API access, where you can narrow or revoke it at any time.",
+    "sendsTo": "After you allow it, you'll be sent back to",
+    "unverified": "only allow it if you started this from an app you trust.",
+    "allow": "Allow access",
+    "connecting": "Connecting…",
+    "deny": "Don't allow",
+    "decisionFailed": "Could not complete the connection. Try again from the app.",
+    "signedInAs": "Signed in as {{name}}."
   }
 }

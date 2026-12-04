@@ -549,6 +549,21 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+/* Token minted by an app's OAuth sign-in (§92), not created by hand. */
+.settings-token-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--saffron);
+  border-radius: 999px;
+  color: var(--saffron);
+}
+/* "Apps that sign in" — the URL-only route, above the token steps. */
+.settings-mcp-oauth {
+  margin: var(--space-sm) 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid var(--saffron);
+}
 .settings-token-meta {
   display: flex;
   align-items: center;

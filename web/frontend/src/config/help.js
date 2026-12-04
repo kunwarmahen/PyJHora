@@ -277,6 +277,12 @@ export const HELP_SECTIONS = [
         keywords: "api token tokens mcp claude desktop script developer programmatic",
       },
       {
+        id: "connectByAddress",
+        to: "/settings?tab=apiAccess",
+        keywords:
+          "gemini chatgpt claude.ai oauth connector custom connector connected app client id client secret sign in mcp url address no token",
+      },
+      {
         id: "apiAccessProfiles",
         to: "/settings?tab=apiAccess",
         keywords:

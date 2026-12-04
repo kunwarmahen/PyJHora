@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import { useProfile } from "../contexts/ProfileContext";
 import { Mail, Lock, AlertCircle } from "lucide-react";
 import { SITE_TITLE, SITE_TAGLINE } from "../config/branding";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { returnTarget } from "../utils/returnTo";
 import "../styles/Auth.css";
 
 export const LoginPage = () => {
@@ -16,6 +17,10 @@ export const LoginPage = () => {
   const { login, error } = useAuth();
   const { resumeProfile } = useProfile();
   const navigate = useNavigate();
+  const location = useLocation();
+  // A page that sent you here to sign in (the OAuth consent page, §92) passes
+  // where to come back to; otherwise land where a login normally does.
+  const next = returnTarget(location.state, null);
   const { t } = useTranslation();
 
   const handleSubmit = async (e) => {
@@ -23,7 +28,7 @@ export const LoginPage = () => {
     setIsLoading(true);
     const success = await login(username, password, rememberMe);
     if (success) {
-      navigate(await resumeProfile());
+      navigate(next || (await resumeProfile()));
     }
     setIsLoading(false);
   };
@@ -88,7 +93,7 @@ export const LoginPage = () => {
           </p>
         </form>
 
-        <GoogleSignInButton />
+        <GoogleSignInButton redirectTo={next} />
 
         <p className="auth-link">
           {t("auth.noAccount")} <Link to="/register">{t("auth.registerHere")}</Link>

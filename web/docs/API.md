@@ -2,6 +2,20 @@
 
 Interactive docs: `http://localhost:8000/docs` (FastAPI/Swagger) — always current. The token-authed public API (`/api/v1`) and the MCP server are described in [FEATURES.md → Public API & MCP server](FEATURES.md#public-api--mcp-server).
 
+### OAuth 2.1 for the MCP endpoint (§92)
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /.well-known/oauth-protected-resource[/mcp]` | Resource metadata for `<site>/mcp`, naming the site as its authorization server |
+| `GET /.well-known/oauth-authorization-server` | Authorization-server metadata (issuer = `OAUTH_ISSUER` or `APP_BASE_URL`) |
+| `POST /api/oauth/register` | Dynamic client registration (RFC 7591). `token_endpoint_auth_method` `none` (default), `client_secret_post` or `client_secret_basic`; redirect URIs must be https, http on loopback, or a private-use scheme. 60/hour per IP |
+| `GET <site>/oauth/authorize` | The consent page (SPA). `response_type=code`, PKCE `S256` required |
+| `GET /api/oauth/authorize/check` | Used by that page: validates the request (public) |
+| `POST /api/oauth/authorize/decision` | Used by that page: session-authed approve/decline → `{redirect}` |
+| `POST /api/oauth/token` | `grant_type=authorization_code` + `code_verifier` → `{access_token: "jyd_…", token_type: "Bearer", scope: "mcp"}`. No `expires_in`, no refresh token |
+| `POST /api/oauth/revoke` | RFC 7009; revokes the `jyd_` token |
+| `GET /api/v1/whoami` | Cheap token check (the MCP server uses it to turn a revoked token into a 401) |
+
 ## API Endpoints
 
 ### Authentication

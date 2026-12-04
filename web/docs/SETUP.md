@@ -442,6 +442,17 @@ ADMIN_CONTENT_ACCESS=false
 # and logins arrive far faster than moderation does — hence a horizon.
 ADMIN_AUDIT_RETENTION_DAYS=90
 
+# OAuth for the hosted MCP endpoint (§92). Nothing is required: dynamic client
+# registration lets Gemini, claude.ai and ChatGPT connect with just <site>/mcp.
+# The issuer defaults to APP_BASE_URL, so that must be the public https origin.
+# Optional static client for UIs that ask for a client ID + secret; its redirect
+# URIs are matched by prefix (empty = Google's Gemini redirect hosts).
+OAUTH_ISSUER=
+OAUTH_STATIC_CLIENT_ID=
+OAUTH_STATIC_CLIENT_SECRET=
+OAUTH_STATIC_CLIENT_NAME=Gemini
+OAUTH_STATIC_REDIRECT_PREFIXES=
+
 # CORS
 CORS_ORIGINS=["http://localhost:3000","http://localhost:8000"]
 

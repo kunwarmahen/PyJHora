@@ -67,6 +67,18 @@
   "body": "",
   "params": []
  },
+ "GET /.well-known/oauth-authorization-server": {
+  "body": "",
+  "params": []
+ },
+ "GET /.well-known/oauth-protected-resource": {
+  "body": "",
+  "params": []
+ },
+ "GET /.well-known/oauth-protected-resource/mcp": {
+  "body": "",
+  "params": []
+ },
  "GET /api/admin/activity": {
   "body": "",
   "params": [
@@ -366,6 +378,10 @@
   "body": "",
   "params": []
  },
+ "GET /api/oauth/authorize/check": {
+  "body": "",
+  "params": []
+ },
  "GET /api/profiles/export": {
   "body": "",
   "params": []
@@ -403,6 +419,10 @@
   "params": []
  },
  "GET /api/v1/tools": {
+  "body": "",
+  "params": []
+ },
+ "GET /api/v1/whoami": {
   "body": "",
   "params": []
  },
@@ -1119,6 +1139,22 @@
  },
  "POST /api/notifications/push/unsubscribe": {
   "body": "PushUnsubscribeRequest",
+  "params": []
+ },
+ "POST /api/oauth/authorize/decision": {
+  "body": "AuthorizeDecision",
+  "params": []
+ },
+ "POST /api/oauth/register": {
+  "body": "",
+  "params": []
+ },
+ "POST /api/oauth/revoke": {
+  "body": "",
+  "params": []
+ },
+ "POST /api/oauth/token": {
+  "body": "",
   "params": []
  },
  "POST /api/onboarding/welcome-done": {

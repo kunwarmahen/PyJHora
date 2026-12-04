@@ -417,6 +417,14 @@ export const authService = {
   revokeApiToken: (id) => api.delete(`/api/auth/api-tokens/${id}`),
 };
 
+// OAuth consent for the hosted MCP endpoint (§92) — the /oauth/authorize page.
+// `check` is public; `decide` needs the session. profileIds null = all profiles.
+export const oauthService = {
+  check: (params) => api.get("/api/oauth/authorize/check", { params }),
+  decide: (params, approve, profileIds = null) =>
+    api.post("/api/oauth/authorize/decision", { params, approve, profile_ids: profileIds }),
+};
+
 // Admin console (§44). Deployer-only; every call is gated server-side by the
 // ADMIN_USERNAMES allowlist. `me` is the only one a non-admin may call.
 export const adminService = {

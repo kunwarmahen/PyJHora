@@ -18,6 +18,9 @@ Config (env):
   MCP_TRANSPORT      "stdio" (default, for Claude Desktop) or "http"
   MCP_HTTP_HOST      bind host for http transport (default 127.0.0.1)
   MCP_HTTP_PORT      bind port for http transport (default 8765)
+  JYOTIR_PUBLIC_URL  the site's public origin, e.g. https://www.jyotirai.win —
+                     named in the 401's OAuth pointer (§92). Unset: derived
+                     from the request's Host / X-Forwarded-Proto.
 
 Run:
   JYOTIR_API_TOKEN=jyd_… python server.py            # stdio
@@ -28,11 +31,18 @@ Over http every request authenticates with the CALLER's own token
 endpoint at https://<site>/mcp acts as whoever calls it. JYOTIR_API_TOKEN is only
 a fallback for a caller that sends none — never set it on a shared deployment, or
 anyone who can reach the endpoint acts as that token's owner.
+
+OAuth (§92): a caller with no token, or a dead one, gets a 401 whose
+WWW-Authenticate names `resource_metadata` — the backend's
+/.well-known/oauth-protected-resource — so OAuth-only clients (Gemini) and
+OAuth-preferring ones (claude.ai) discover the sign-in flow by themselves. The
+token that flow hands them is an ordinary jyd_ token, so nothing else differs.
 """
 import contextlib
 import json
 import os
 import sys
+import time
 from typing import Any, Dict, List
 
 import httpx
@@ -44,6 +54,7 @@ from instructions import INSTRUCTIONS
 API_URL = os.environ.get("JYOTIR_API_URL", "http://localhost:8000").rstrip("/")
 API_TOKEN = os.environ.get("JYOTIR_API_TOKEN", "").strip()
 TRANSPORT = os.environ.get("MCP_TRANSPORT", "stdio").strip().lower()
+PUBLIC_URL = os.environ.get("JYOTIR_PUBLIC_URL", "").strip().rstrip("/")
 
 SERVER_NAME = "jyotir-ai"
 
@@ -206,19 +217,66 @@ def _run_http(server: Server) -> None:
 
     manager = StreamableHTTPSessionManager(app=server, json_response=False, stateless=True)
 
+    # Tokens recently confirmed live, so the per-request check costs one backend
+    # call a minute per token rather than one per MCP message. A revoked token
+    # therefore keeps working for at most TOKEN_CACHE_SECONDS.
+    TOKEN_CACHE_SECONDS = 60
+    live_tokens: Dict[str, float] = {}
+
+    def public_origin(headers: Dict[bytes, bytes]) -> str:
+        if PUBLIC_URL:
+            return PUBLIC_URL
+        host = headers.get(b"x-forwarded-host", headers.get(b"host", b"")).decode("latin-1")
+        proto = headers.get(b"x-forwarded-proto", b"").decode("latin-1").split(",")[0].strip()
+        if not proto:
+            proto = "http" if host.split(":")[0] in ("localhost", "127.0.0.1") else "https"
+        return f"{proto}://{host}"
+
+    async def unauthorized(send, headers, message: str, error: str = "") -> None:
+        meta = f"{public_origin(headers)}/.well-known/oauth-protected-resource/mcp"
+        challenge = f'Bearer realm="jyotir-ai", resource_metadata="{meta}"'
+        if error:
+            challenge += f', error="{error}"'
+        body = json.dumps({"error": message}).encode()
+        await send({"type": "http.response.start", "status": 401, "headers": [
+            (b"content-type", b"application/json"),
+            (b"www-authenticate", challenge.encode("latin-1"))]})
+        await send({"type": "http.response.body", "body": body})
+
+    async def token_live(token: str) -> bool:
+        now = time.monotonic()
+        if live_tokens.get(token, 0) > now:
+            return True
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                r = await client.get(f"{API_URL}/api/v1/whoami", headers=_auth_headers(token))
+        except Exception:
+            return True   # backend unreachable: let the tool call report it
+        if r.status_code == 401:
+            live_tokens.pop(token, None)
+            return False
+        if r.status_code == 200:
+            if len(live_tokens) > 10000:
+                live_tokens.clear()
+            live_tokens[token] = now + TOKEN_CACHE_SECONDS
+        return True
+
     async def handle(scope, receive, send):
-        # Turn away a caller with no token before the MCP layer, so the client
-        # sees a plain 401 instead of a session whose every call fails.
-        if not API_TOKEN:
+        # Turn away a caller with no token (or a revoked one) before the MCP
+        # layer, so the client sees a 401 it can act on — sign in through OAuth
+        # — instead of a session whose every call fails.
+        if not API_TOKEN and scope.get("type") == "http":
             headers = dict(scope.get("headers") or [])
             auth = headers.get(b"authorization", b"").decode("latin-1")
-            if not (auth.lower().startswith("bearer ") and auth[7:].strip()):
-                body = json.dumps({"error": "Send your Jyotir AI API token as "
-                                   "'Authorization: Bearer jyd_…' (Settings → API access)."}).encode()
-                await send({"type": "http.response.start", "status": 401, "headers": [
-                    (b"content-type", b"application/json"),
-                    (b"www-authenticate", b'Bearer realm="jyotir-ai"')]})
-                await send({"type": "http.response.body", "body": body})
+            token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+            if not token:
+                await unauthorized(send, headers,
+                                   "Sign in through OAuth, or send your Jyotir AI API token as "
+                                   "'Authorization: Bearer jyd_…' (Settings → API access).")
+                return
+            if not await token_live(token):
+                await unauthorized(send, headers,
+                                   "This token is invalid or has been revoked.", "invalid_token")
                 return
         await manager.handle_request(scope, receive, send)
 

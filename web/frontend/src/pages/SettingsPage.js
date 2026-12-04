@@ -1170,6 +1170,11 @@ export const SettingsPage = () => {
                     <div key={tk.id} className="settings-key-row settings-token-row">
                       <div className="settings-key-head">
                         <span className="settings-key-name">{tk.label}</span>
+                        {tk.oauth && (
+                          <span className="settings-token-badge">
+                            {t("settings.apiAccess.oauthBadge")}
+                          </span>
+                        )}
                         <span className="settings-token-preview">{tk.preview}</span>
                       </div>
                       <p className="settings-hint settings-token-scope-summary">
@@ -1244,6 +1249,13 @@ export const SettingsPage = () => {
                   <div className="settings-mcp-guide">
                     <h4 className="settings-mcp-guide__title">{g("title")}</h4>
                     <p className="settings-hint">{g("intro")}</p>
+                    <div className="settings-mcp-oauth">
+                      <strong>{g("oauthTitle")}</strong>
+                      <p className="settings-hint">{g("oauthBody")}</p>
+                      {apiCopyRow("oauthUrl", mcpUrl)}
+                      <p className="settings-hint">{g("oauthAfter")}</p>
+                      <p className="settings-hint">{g("tokenRoute")}</p>
+                    </div>
                     <ol className="settings-mcp-steps">
                       <li>
                         <strong>{g("step1Title")}</strong>

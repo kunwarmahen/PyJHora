@@ -121,10 +121,42 @@ claude mcp add --transport http jyotir-ai https://www.jyotirai.win/mcp \
 }
 ```
 
+### Apps that sign in: Gemini, claude.ai, ChatGPT (OAuth, §92)
+
+Clients that speak OAuth need **only the URL**. Add `https://www.jyotirai.win/mcp`
+as a custom connector and leave any *Client ID / Client secret* boxes empty. The
+client discovers the sign-in flow on its own, opens a Jyotir AI page where you sign
+in and pick which profiles it may see, and receives its own token. Gemini *requires*
+this; it can't send a pasted header.
+
+How it fits together:
+
+1. With no token (or a revoked one), this server answers 401 with
+   `WWW-Authenticate: Bearer …, resource_metadata="<site>/.well-known/oauth-protected-resource/mcp"`.
+   The origin comes from `JYOTIR_PUBLIC_URL` (compose passes `APP_BASE_URL`), else
+   the request's Host / X-Forwarded-Proto.
+2. The **backend** serves that document and `/.well-known/oauth-authorization-server`
+   (nginx routes all of `/.well-known/` to it), plus dynamic client registration,
+   the token endpoint and revocation under `/api/oauth/`. The consent page is
+   `/oauth/authorize` in the web app.
+3. The token the client ends up with is an **ordinary `jyd_` API token**, so this
+   server forwards it exactly like a pasted one. It shows under Settings → API access
+   as a *Connected app*; revoke it there to disconnect.
+4. Each request's token is checked against `GET /api/v1/whoami` (cached 60 s per
+   token), so a revoked token becomes a 401, and an OAuth client signs in again,
+   within a minute.
+
+Details: [docs/API.md](../docs/API.md) (endpoints) and
+[docs/FEATURES.md](../docs/FEATURES.md#public-api--mcp-server). A static client for UIs
+that insist on a client ID/secret is optional (`OAUTH_STATIC_CLIENT_*` in
+[docs/SETUP.md](../docs/SETUP.md)).
+
+### Clients that take a header
+
 The hosted server holds **no token of its own**. Each request's
 `Authorization: Bearer jyd_…` is forwarded to `/api/v1` unchanged, so every
-caller acts as themselves. A request with no token gets a 401 before any MCP
-handling. Never set `JYOTIR_API_TOKEN` on that container: it is the fallback for
+caller acts as themselves. A request with no token gets a 401 (pointing at the OAuth
+discovery document) before any MCP handling. Never set `JYOTIR_API_TOKEN` on that container: it is the fallback for
 a caller who sends none, and on a shared endpoint it would let anyone act as you.
 The compose service deliberately has no `env_file` for that reason.
 
@@ -167,6 +199,7 @@ placements, and they were being read as house numbers.
 | Var | Default | Meaning |
 |---|---|---|
 | `JYOTIR_API_URL` | `http://localhost:8000` | Base URL of the web backend |
+| `JYOTIR_PUBLIC_URL` | derived from the request | The site's public origin, named in the 401's OAuth pointer (§92) |
 | `JYOTIR_API_TOKEN` | — (required for stdio) | Your Settings → API access token. Over http it's only a fallback for callers that send none; leave it unset on a shared endpoint |
 | `MCP_TRANSPORT` | `stdio` | `stdio` or `http` (streamable-HTTP) |
 | `MCP_HTTP_HOST` | `127.0.0.1` | HTTP bind host |

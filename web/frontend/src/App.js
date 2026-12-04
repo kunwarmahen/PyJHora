@@ -98,6 +98,7 @@ const GocharaPhalaPage = page(() => import("./pages/GocharaPhalaPage"), "Gochara
 const JournalPage = page(() => import("./pages/JournalPage"), "JournalPage");
 const LifeReportPage = page(() => import("./pages/LifeReportPage"), "LifeReportPage");
 const AdminPage = page(() => import("./pages/AdminPage"), "AdminPage");
+const OAuthAuthorizePage = page(() => import("./pages/OAuthAuthorizePage"), "OAuthAuthorizePage");
 
 /**
  * Warm a small set of chunks once the app is idle.
@@ -162,6 +163,10 @@ function App() {
                       element={<DigestConsentPage mode="unsubscribe" />}
                     />
                     <Route path="/share/:token" element={<SharedChartPage />} />
+                    {/* OAuth consent for MCP apps (§92). Not a ProtectedRoute: the
+                    page validates the request first and sends a signed-out
+                    visitor to /login with a way back. */}
+                    <Route path="/oauth/authorize" element={<OAuthAuthorizePage />} />
 
                     <Route
                       path="/profile-selection"

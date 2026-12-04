@@ -56,10 +56,13 @@ def profile_allowed(scope: Optional[List[str]], profile_id: Optional[str]) -> bo
 
 
 async def issue(username: str, label: str = "",
-                profile_ids: Optional[List[str]] = None) -> Optional[str]:
+                profile_ids: Optional[List[str]] = None,
+                oauth_client_id: Optional[str] = None) -> Optional[str]:
     """Create a new API token for `username`. Returns the raw token (only time
     it's ever available in the clear), or None if the per-user cap is hit.
-    `profile_ids=None` scopes it to all profiles, including future ones."""
+    `profile_ids=None` scopes it to all profiles, including future ones.
+    `oauth_client_id` marks a token minted by the OAuth flow (oauth.py, §92) —
+    it is otherwise an ordinary token, listed and revoked like the rest."""
     coll = get_database()[COLLECTION]
     count = await coll.count_documents({"username": username, "revoked": False})
     if count >= MAX_TOKENS_PER_USER:
@@ -75,6 +78,7 @@ async def issue(username: str, label: str = "",
         "last_used_at": None,
         "revoked": False,
         "profile_ids": _clean_scope(profile_ids),
+        "oauth_client_id": oauth_client_id,
     })
     return token
 
@@ -121,6 +125,8 @@ async def list_tokens(username: str) -> List[dict]:
         "created_at": d.get("created_at"),
         "last_used_at": d.get("last_used_at"),
         "profile_ids": _clean_scope(d.get("profile_ids")),
+        # Connected by an app through OAuth (§92) rather than created by hand.
+        "oauth": bool(d.get("oauth_client_id")),
     } for d in docs]
 
 

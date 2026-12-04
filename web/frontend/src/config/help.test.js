@@ -176,6 +176,8 @@ describe("help search coverage", () => {
     "jagannatha",
     "api token",
     "mcp",
+    "gemini",
+    "oauth",
     "calendar",
     "dark mode",
     "hindi",
@@ -244,6 +246,7 @@ describe("help explains every capability in words", () => {
     "sign labels",
     "ayanamsa",
     "mcp",
+    "gemini",
     "calendar",
     "rahu kalam",
   ])("%s", (term) => {

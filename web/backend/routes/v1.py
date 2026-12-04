@@ -77,11 +77,20 @@ async def api_v1_index():
                    "person's full name is shown as their profile name, unless the "
                    "account allows them under Settings → AI.",
         "endpoints": {
+            "whoami": "GET /api/v1/whoami",
             "list_tools": "GET /api/v1/tools",
             "list_profiles": "GET /api/v1/profiles",
             "run_tool": "POST /api/v1/tools/{tool_name}",
         },
     }
+
+
+@router.get("/api/v1/whoami")
+async def api_v1_whoami(request: Request, current_user: str = Depends(get_api_user)):
+    """Cheap token check (§92). The MCP server calls it to turn a revoked or
+    unknown token into a 401 at the transport — which is what makes an OAuth
+    client sign in again — instead of a session whose every tool call fails."""
+    return {"ok": True, "all_profiles": api_profile_scope(request) is None}
 
 
 @router.get("/api/v1/tools")

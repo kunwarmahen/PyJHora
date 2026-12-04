@@ -9134,3 +9134,72 @@ provided*").
   reading from single tools and said it "hadn't cross-checked D9, D10". `get_reading_context` now
   returns `vargas` — the D9 for every topic plus the topic's own (general → D10, so D9+D10);
   instructions say to confirm a planet in the D9. Test asserts the exact varga set per topic.
+
+## §92 Gemini can't connect to the hosted MCP — it requires OAuth (owner report 2026-12-04) — ✅ SHIPPED 2026-12-04
+
+Adding `https://www.jyotirai.win/mcp` as a Gemini custom connector failed with "This MCP server
+uses an authentication method that Gemini doesn't support. Gemini requires standard OAuth." The
+endpoint only took a pasted `Authorization: Bearer jyd_…`, its 401 said `Bearer realm="jyotir-ai"`
+and pointed nowhere, and `/.well-known/oauth-*` returned the SPA's `index.html` with a 200.
+**Gemini uses the first discovery URL that answers at all**, so that 200 is what told it "no
+OAuth" (Google: developers.google.com/connected-apps/mcp/oauth). Owner's calls: keep the pasted
+token alongside OAuth, include dynamic client registration, tokens last until revoked.
+
+- **`backend/oauth.py` + `routes/oauth.py`** — OAuth 2.1, code + **PKCE S256 (mandatory)**.
+  Discovery: `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource[/mcp]`
+  (issuer = `OAUTH_ISSUER` or `APP_BASE_URL`). `POST /api/oauth/register` (RFC 7591; `none` /
+  `client_secret_post` / `client_secret_basic`; redirect URIs: https, http on loopback only, or a
+  private-use scheme; never javascript:/data:/file:, never a fragment; 60/hour per IP from
+  `CF-Connecting-IP`, since behind the tunnel `request.client` is always the proxy).
+  `POST /api/oauth/token`, `POST /api/oauth/revoke` (RFC 7009: what Gemini calls on unlink).
+  Errors are RFC 6749 bodies (`{"error","error_description"}`) with `Cache-Control: no-store`, not
+  FastAPI `detail`s.
+- **The token issued is an ordinary `jyd_` API token**, labelled "<client> (OAuth)" and tagged
+  `oauth_client_id`, so `/api/v1`, the profile scope and `mcp/server.py` needed no change, and the
+  user revokes it under Settings → API access (new *Connected app* badge; `list_tokens` returns
+  `oauth: true`). No `expires_in`, no refresh token. Google recommends refresh tokens but doesn't
+  require them, and a never-expiring token links just as persistently. Re-linking the same client
+  revokes its previous token. At the 20-token cap the least-recently-used **OAuth** token makes
+  room; a hand-made one is never evicted.
+- **Consent = SPA page `/oauth/authorize`** (`OAuthAuthorizePage.js`, the metadata's
+  `authorization_endpoint`). It calls `GET /api/oauth/authorize/check`: an unknown client or
+  unregistered redirect is shown as an error and **never redirected to**. Other faults (no PKCE,
+  `plain`, wrong response_type) go back to the client's verified redirect as `error=` (RFC 6749
+  §4.1.2.1). Signed out → `/login` with `state.returnTo`. `LoginPage` + `GoogleSignInButton` now
+  honour it via `returnTarget`, which only allows in-app paths. The page names the client **and the
+  host the code is sent to**, and adds "only allow if you started this from an app you trust" for
+  DCR clients. With anonymous DCR, this page is the real gate. Same `ApiProfileScope` picker as a
+  hand-made token, validated by the same `_validated_scope`. `POST /api/oauth/authorize/decision`
+  (session-authed) re-checks everything, then mints a hashed, single-use, 10-minute code bound
+  to client + redirect URI + PKCE challenge, claimed atomically with `find_one_and_update`.
+- **Static client** (optional): `OAUTH_STATIC_CLIENT_ID/SECRET/NAME`, for UIs that want a client ID
+  and secret typed in. Redirects are matched by prefix against `OAUTH_STATIC_REDIRECT_PREFIXES`,
+  defaulting to Google's six (`oauth-redirect{,-sandbox,-test}.googleusercontent.com/{r,a}/`). Not
+  needed for Gemini, which uses DCR. A community report says Gemini registers all six in one DCR
+  request, so one rejected URI fails the whole registration; a test pins that all six pass.
+- **nginx**: `location /.well-known/` → backend (all of it, so the backend 404s what it doesn't
+  serve instead of the SPA answering 200).
+- **MCP server**: the 401 now carries `resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp"`.
+  Origin = `JYOTIR_PUBLIC_URL` (compose passes `${APP_BASE_URL}`; not a secret, so the no-`env_file`
+  rule stands), else Host / X-Forwarded-Proto. Each token is checked against the new
+  `GET /api/v1/whoami` (cached 60 s), so a revoked or unknown token is a 401 + `error="invalid_token"`
+  that makes an OAuth client sign in again, instead of a session whose every call fails.
+- Admin: `oauth_codes` is in `USER_COLLECTIONS` (cascade delete). `oauth_clients` is not per-user,
+  and never-used registrations are pruned after 7 days. New security action `oauth_token_issued`.
+- Help/FAQ `connectByAddress` (en + hi). The `apiAccess` answer points to it. Settings → API access
+  guide gains an "Apps that sign in for you" block above the token steps.
+- Tests: `tests/test_oauth.py` (36) runs the whole flow against an in-memory Mongo: metadata
+  fields Gemini requires, redirect-URI rules, all six Google redirects, fatal vs redirected errors,
+  single-use / expired / wrong-verifier / wrong-client / wrong-redirect codes, confidential client
+  via Basic, re-link replaces, cap evicts OAuth-only, revoke, static client, and the routes. The
+  route snapshot gained the 9 routes. Backend suite and frontend (597) green; lint and format clean.
+  **Live run** against a real backend + MCP server: 401 with `resource_metadata` → metadata →
+  register → check → decision → token → MCP `initialize` 200 with the token → revoke → bogus token
+  401 `invalid_token`.
+- **To deploy**: `./dev.sh nas deploy` (backend, web for nginx + the page, mcp). `APP_BASE_URL`
+  must be the public https origin; it already is. Then add the URL in Gemini with the client
+  boxes empty.
+- Not done: no browser walk-through of the consent page (the every-page mount harness renders it in
+  all three modes). Dev mode has no OAuth: the issuer is the CRA origin, which doesn't proxy
+  `/api`. Wire rows n/a: engine, compute, AI tool, prompt (auth, not a capability); dashboard search
+  (Settings tabs aren't indexed); Essentials/Everything (Settings is in both).

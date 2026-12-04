@@ -70,6 +70,9 @@ USER_COLLECTIONS: Dict[str, str] = {
     "api_tokens": "username",
     "refresh_tokens": "username",
     "password_reset_tokens": "username",
+    # OAuth authorization codes (§92): short-lived, but they name the user.
+    # oauth_clients are not per-user (dynamic registration is anonymous).
+    "oauth_codes": "username",
 }
 
 # The subset we surface as headline per-user counts in the console (the churny
@@ -334,6 +337,7 @@ SECURITY_ACTIONS = [
     "email_changed",
     "api_token_created",
     "api_token_revoked",
+    "oauth_token_issued",  # an app connected through OAuth (§92)
     "account_self_deleted",
     "admin_console_opened",
 ]

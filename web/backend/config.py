@@ -137,6 +137,21 @@ class Settings(BaseSettings):
     # daily send across several profiles can never evict chat history.
     DIGEST_HISTORY_MAX: int = 120
 
+    # ── OAuth for the hosted MCP endpoint (§92) ───────────────────────────
+    # Lets MCP clients that only speak OAuth (Gemini) — or prefer it (claude.ai,
+    # ChatGPT) — connect by URL alone. Dynamic client registration needs no
+    # configuration. The issuer defaults to APP_BASE_URL (one origin serves the
+    # SPA, /api and /mcp); set OAUTH_ISSUER only if that is not the public site.
+    OAUTH_ISSUER: str = ""
+    # Optional static client, for UIs that ask for a client id + secret (Gemini's
+    # "Client ID / Client secret" fields). Both empty = no static client. Its
+    # redirect URIs are matched by prefix against OAUTH_STATIC_REDIRECT_PREFIXES
+    # (comma-separated); empty = Google's documented Gemini redirect hosts.
+    OAUTH_STATIC_CLIENT_ID: str = ""
+    OAUTH_STATIC_CLIENT_SECRET: str = ""
+    OAUTH_STATIC_CLIENT_NAME: str = "Gemini"
+    OAUTH_STATIC_REDIRECT_PREFIXES: str = ""
+
     class Config:
         env_file = ".env"
         case_sensitive = True

@@ -470,6 +470,24 @@ email.
   call — natal chart with lordships, the topic's houses + lords + occupants, the D9 plus the topic's varga (D10 for career and a general forecast), the
   dasha, Saturn phase, transits and dated events — so a client that finds tools by keyword
   search can't skip the chart (§91).
+- **Connect by address — OAuth 2.1 (§92)**: apps that only speak OAuth (**Gemini**'s custom
+  connectors) or prefer it (claude.ai, ChatGPT) connect with just `https://<site>/mcp`, with no
+  token to copy. The MCP endpoint's 401 points at `/.well-known/oauth-protected-resource`; the
+  backend serves the authorization-server metadata, **dynamic client registration**
+  (`/api/oauth/register`, so no client ID/secret is needed), the code+**PKCE (S256, mandatory)**
+  token exchange and RFC 7009 revocation. The authorization endpoint is a page in the app,
+  `/oauth/authorize`: you sign in, see which app is asking **and the host the code goes to**,
+  pick the profiles it may see (the same picker as a hand-made token), and allow or decline.
+  What the app receives is an **ordinary `jyd_` API token**, labelled "<app> (OAuth)", listed
+  under Settings → API access with a *Connected app* badge, scoped and revocable like any
+  other. So the MCP server and `/api/v1` needed no changes. It lasts until revoked (no expiry,
+  no refresh token). Re-linking an app replaces its old token, and at the 20-token cap the
+  least-recently-used OAuth token makes room; a hand-made token is never evicted. The hosted
+  MCP server now also checks each token against `/api/v1/whoami` (cached 60 s), so a revoked
+  token gets a 401 the client can act on rather than a session whose calls all fail.
+  Optionally a deployer can configure a **static client** (`OAUTH_STATIC_CLIENT_ID/SECRET`) for
+  UIs that want a client ID and secret typed in. Its redirects are limited to Google's Gemini
+  hosts by default.
 
 #### What a position looks like (and what changed in Sept 2026)
 
@@ -1278,7 +1296,8 @@ console's existence is not confirmed to them.
 - **Audit log** — *events*, in two categories. **Moderation**: what an admin did here (suspend,
   delete, break-glass content view, config change). **Security**: what the deployment did on its own
   (register, login, failed/blocked/suspended login, Google sign-in, logout-all, password change,
-  reset requested/completed, email change, API token issued/revoked, self-delete, console opened).
+  reset requested/completed, email change, API token issued/revoked, an app connected through
+  OAuth, self-delete, console opened).
   Filter by category, action, actor, target and age; pruned past `ADMIN_AUDIT_RETENTION_DAYS`.
   A quiet log here is the *good* outcome — for ordinary use, read Activity instead
 - **Settings** — the runtime knobs, stored in the database and re-read by the scheduler every tick,

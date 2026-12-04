@@ -29,6 +29,7 @@ pyjhora-web/
 │   ├── ratelimit.py         # Per-user rate limiting for AI endpoints
 │   ├── shares.py            # Read-only shareable chart links
 │   ├── api_tokens.py        # Per-user hashed API tokens for the public API + MCP (+ per-token profile scope)
+│   ├── oauth.py             # OAuth 2.1 for the hosted MCP endpoint (§92): DCR, PKCE codes → ordinary jyd_ tokens
 │   ├── rag.py               # Classical-text retrieval + citations (local Ollama embeddings)
 │   ├── rag_corpus/          # The corpus itself: *.jsonl + import_text.py (see its README)
 │   ├── tests/               # Golden-value + endpoint smoke tests (./dev.sh test)
@@ -91,6 +92,15 @@ concern in §4 — pure file moves, no behaviour change):
   the one place a policy is built — Settings → AI switches + every saved profile's
   nickname + the request's birth details — for requests (`deps._resolve_cfg`), the
   digest, and `/api/v1` + MCP, whose responses are always treated as hosted
+- **oauth.py** + **routes/oauth.py** (§92): OAuth 2.1 so MCP clients can connect
+  by URL alone (Gemini requires it). Discovery at `/.well-known/oauth-*` (nginx
+  sends all of `/.well-known/` to the backend, because Gemini stops at the first
+  discovery URL that answers and the SPA fallback answered 200), DCR + token +
+  revoke under `/api/oauth/`, consent in the SPA at `/oauth/authorize`. The token
+  issued is a plain `api_tokens` row tagged `oauth_client_id`, so `/api/v1` and
+  `mcp/server.py` treat it like any other. `oauth_clients` is not per-user (DCR
+  is anonymous; never-used registrations are pruned after 7 days); `oauth_codes`
+  is, and is in admin's cascade-delete map
 - **events.py**: the forward calendar of a chart's own events (§70) — dasha
   changes, Saturn's phases, ingresses, retrograde stations, eclipses — stored per
   (user, profile, stable key) so it can be recomputed freely without ever

@@ -352,3 +352,28 @@
 .digest-consent-icon--warn {
   color: var(--saffron);
 }
+
+/* "Connect an app" — OAuth consent for the MCP endpoint (§92) */
+.oauth-facts {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.oauth-deny {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-secondary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.oauth-deny:hover:not(:disabled) {
+  color: var(--vermillion);
+}
+.oauth-deny:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
