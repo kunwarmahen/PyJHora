@@ -172,3 +172,16 @@
     max-width: 340px;
   }
 }
+
+/* Theme switch moved here from every page header (§94). */
+.nav-drawer-theme {
+  padding: 0 var(--space-md) var(--space-sm);
+}
+/* The header's phone rule shrinks the toggle to its icon; the drawer has the
+   room, and a bare monitor icon here says nothing. */
+.nav-drawer-theme .theme-toggle__label {
+  display: inline;
+}
+.nav-drawer-theme .theme-toggle {
+  padding: 6px 10px;
+}

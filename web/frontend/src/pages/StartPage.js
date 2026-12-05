@@ -6,7 +6,6 @@ import { useProfile } from "../contexts/ProfileContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { onboardingService } from "../services/api";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { Card } from "../components/Card";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
@@ -93,7 +92,6 @@ export const StartPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
           <ErrorBanner message={error} />
           {loading ? (
             <Card>

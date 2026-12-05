@@ -385,6 +385,7 @@ export const CompatibilityPage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<Heart size={24} />}
         title={t("compat.title")}
         subtitle={t("compat.subtitle")}

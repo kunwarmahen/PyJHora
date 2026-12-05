@@ -9,7 +9,6 @@ import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { intlLocale, todayISO } from "../utils/format";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -171,8 +170,6 @@ export const PanchaPakshiPage = () => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source="panchapakshi" profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
-
           {/* Controls */}
           <div className="page-controls">
             <div className="controls-group">

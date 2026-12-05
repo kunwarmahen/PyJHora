@@ -9,7 +9,6 @@ import { intlLocale, parseLocalDate } from "../utils/format";
 import { NorthIndianChart } from "../components/NorthIndianChart";
 import { SouthIndianChart } from "../components/SouthIndianChart";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -257,7 +256,6 @@ export const TransitPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
           <RecentReadings source="transit" profileId={selectedProfile?._id} />
 
           {/* Controls */}

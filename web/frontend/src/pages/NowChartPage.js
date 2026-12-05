@@ -133,6 +133,7 @@ export const NowChartPage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<Globe size={24} />}
         title={t("now.title")}
         subtitle={t("now.subtitle")}

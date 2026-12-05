@@ -526,26 +526,6 @@
   padding: 3px 5px;
 }
 
-/* Click-away layer behind dropdown menus (portal-rendered on body) */
-.menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-}
-
-/* Portal dropdown — fixed-positioned by JS, above all page stacking contexts */
-.portal-menu {
-  position: fixed;
-  z-index: 1101;
-  background: var(--surface);
-  border: 1px solid var(--sandalwood);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  padding: 4px;
-  max-height: 280px;
-  overflow-y: auto;
-}
-
 .regen-menu-label {
   font-size: 0.6875rem;
   font-weight: 700;
@@ -1605,4 +1585,34 @@
   margin-top: 6px;
   font-size: 0.85em;
   opacity: 0.75;
+}
+
+/* Ask page's own actions (§94) — a slim row, not the old banner. */
+.ask-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.ask-toolbar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ask-toolbar__btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ask-toolbar__btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

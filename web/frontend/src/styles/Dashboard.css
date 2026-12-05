@@ -100,75 +100,15 @@
 
 /* Dashboard Content */
 .dashboard-content {
-  padding: var(--space-3xl) var(--space-2xl);
+  /* Top was space-3xl when the profile banner opened every page; with the
+     banner now a navbar chip (§94) that much air above the content is waste. */
+  padding: var(--space-xl) var(--space-2xl) var(--space-3xl);
   max-width: 1400px;
   margin: 0 auto;
 }
 
-/* Profile Banner */
-.profile-banner {
-  background: var(--surface);
-  border-radius: var(--card-radius);
-  padding: var(--banner-pad);
-  margin-bottom: var(--banner-mb);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 4px solid var(--saffron);
-  opacity: 0;
-  animation-fill-mode: forwards;
-  /* Sit above the fade-in cards below (their forwards-filled transform creates a
-     stacking context), so action dropdowns like Export aren't painted behind them. */
-  position: relative;
-  z-index: 30;
-}
-
-.profile-banner-left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-}
-
-.profile-avatar-large {
-  width: var(--avatar-size);
-  height: var(--avatar-size);
-  /* Without this the circle is squashed into an oval on narrow screens. */
-  flex-shrink: 0;
-  background: linear-gradient(135deg, var(--marigold) 0%, var(--saffron) 100%);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-on-accent);
-  box-shadow: var(--shadow-md);
-}
-
-.profile-info {
-  /* Allow the text block to shrink below its content width so long names and
-     places wrap instead of forcing the banner wider than the viewport. */
-  min-width: 0;
-}
-
-.profile-info h2 {
-  margin: 0 0 var(--space-xs) 0;
-  font-size: var(--banner-name-size);
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.profile-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-}
-
-.profile-meta .separator {
-  color: var(--text-muted);
-}
-
+/* Gradient pill button — once the profile banner's "Change Chart"; still the
+   public shared-chart page's "Open the app" link. */
 .change-profile-btn {
   display: flex;
   align-items: center;
@@ -501,18 +441,7 @@
   }
 
   .dashboard-content {
-    padding: var(--space-xl) var(--space-lg);
-  }
-
-  .profile-banner {
-    flex-direction: column;
-    gap: var(--space-lg);
-    align-items: flex-start;
-  }
-
-  .change-profile-btn {
-    width: 100%;
-    justify-content: center;
+    padding: var(--space-lg) var(--space-lg) var(--space-xl);
   }
 
   .section-header h3 {
@@ -551,8 +480,10 @@
   }
 
   /* Only the dashboard brand is short enough to pin to one line; PageHeader
-     titles ("Birth Time Rectification") must stay free to wrap. */
-  .dashboard-container .navbar h1 {
+     titles ("Birth Time Rectification") must stay free to wrap. Keyed on the
+     brand's own h1 (a direct child) — feature pages sit in .dashboard-container
+     too, so the old `.dashboard-container .navbar h1` caught their titles. */
+  .navbar-brand > h1 {
     white-space: nowrap;
   }
 
@@ -568,26 +499,6 @@
   }
 
   .logout-btn span {
-    display: none;
-  }
-
-  /* Profile tile: avatar left with the name beside it, birth details stacked
-     underneath one per line instead of a squeezed bullet-separated row.
-     Sizes come from the density tokens now — only the LAYOUT changes here, so
-     this can't fight a density the user chose. */
-  .profile-banner-left {
-    align-items: flex-start;
-    gap: var(--space-md);
-  }
-
-  .profile-meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    line-height: 1.35;
-  }
-
-  .profile-meta .separator {
     display: none;
   }
 }

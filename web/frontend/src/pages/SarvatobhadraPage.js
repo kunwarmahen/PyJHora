@@ -13,7 +13,6 @@ import { PageHeader } from "../components/PageHeader";
 import { KotaChakra } from "../components/KotaChakra";
 import { KaalaChakra } from "../components/KaalaChakra";
 import { TripatakiChakra } from "../components/TripatakiChakra";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -364,8 +363,6 @@ export const SarvatobhadraPage = () => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source="sarvatobhadra" profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
-
           {/* Controls */}
           <div className="controls-group" style={{ marginBottom: "var(--space-lg)" }}>
             <label className="control-label">

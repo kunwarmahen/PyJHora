@@ -7,6 +7,8 @@ import { useProfile } from "../contexts/ProfileContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { navEntries, groupedFeatures } from "../config/features";
 import { UiModeToggle } from "./UiModeToggle";
+import { ThemeToggle } from "./ThemeToggle";
+import { helpLinkForPath } from "../config/help";
 import { BrandLogo } from "./BrandLogo";
 import { SITE_TITLE } from "../config/branding";
 import "../styles/NavDrawer.css";
@@ -148,6 +150,10 @@ export const NavDrawer = () => {
               )}
             </div>
           )}
+          {/* Set once and left — so it lives here, not in every header (§94). */}
+          <div className="nav-drawer-theme">
+            <ThemeToggle />
+          </div>
           <button type="button" className="nav-drawer-link" onClick={handleChangeChart}>
             <Sparkles size={20} />
             <span>{t("common.changeChart")}</span>
@@ -166,12 +172,13 @@ export const NavDrawer = () => {
           ))}
           {/* Help sits in the footer next to the other always-available actions
               rather than in the feature list — it isn't a feature, it's the way
-              out when a feature doesn't make sense. */}
+              out when a feature doesn't make sense. It opens the help for the
+              page you're on: it took over from the header's "?" button (§94). */}
           <button
             type="button"
             aria-current={location.pathname === "/help" ? "page" : undefined}
             className={`nav-drawer-link ${location.pathname === "/help" ? "active" : ""}`}
-            onClick={() => go("/help")}
+            onClick={() => go(helpLinkForPath(location.pathname))}
           >
             <HelpCircle size={20} />
             <span>{t("nav.help")}</span>

@@ -1136,7 +1136,8 @@
     "citationsOff": "Classical citations are unavailable (no corpus indexed). Answers will argue from the chart alone.",
     "summarySeed": "{{count}} sent up front",
     "summaryTool": "{{count}} on demand",
-    "summaryOff": "{{count}} off"
+    "summaryOff": "{{count}} off",
+    "toolbar": "Conversation actions"
   },
   "settings": {
     "title": "Settings",
@@ -3460,7 +3461,11 @@
       "title": "Read the sky like it<br/>was <accent>written for you.</accent>",
       "sub": "{{site}} computes your Vedic chart to the arc-second with the Swiss Ephemeris, then explains it in plain language — with every answer traced back to the classical texts.",
       "seeFree": "See your chart free",
-      "meta": ["True Chitra ayanamsa", "Matches Jagannatha Hora", "50+ classical tools"]
+      "meta": [
+        "True Chitra ayanamsa",
+        "Matches Jagannatha Hora",
+        "50+ classical tools"
+      ]
     },
     "chart": {
       "northAria": "A North Indian style Vedic birth chart",
@@ -3682,5 +3687,8 @@
     "deny": "Don't allow",
     "decisionFailed": "Could not complete the connection. Try again from the app.",
     "signedInAs": "Signed in as {{name}}."
+  },
+  "profileChip": {
+    "label": "Active chart: {{name}} — show birth details or change chart"
   }
 }

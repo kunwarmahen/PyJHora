@@ -8,7 +8,6 @@ import { astrologyService } from "../services/api";
 import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { Card } from "../components/Card";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
@@ -138,7 +137,6 @@ export const GocharaPhalaPage = () => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source="gochara_phala" profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
           <p className="card-note">{t("gochara.intro")}</p>
           {/* The two transit readings use different reference frames and are easy
             to mistake for each other, so each says what the other is for. */}

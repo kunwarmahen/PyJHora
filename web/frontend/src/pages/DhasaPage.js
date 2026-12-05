@@ -7,7 +7,6 @@ import { useProfile } from "../contexts/ProfileContext";
 import { astrologyService } from "../services/api";
 import { intlLocale, parseLocalDate } from "../utils/format";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { AdvancedOnly } from "../components/AdvancedOnly";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
@@ -578,8 +577,6 @@ export const DhasaPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
-
           <ErrorBanner message={error} />
 
           {/* System badge + today */}

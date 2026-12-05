@@ -680,6 +680,7 @@ export const SettingsPage = () => {
   return (
     <div className="dashboard-container">
       <PageHeader
+        showProfile={false}
         icon={<SettingsIcon size={22} />}
         title={t("settings.title")}
         subtitle={t("settings.subtitle")}

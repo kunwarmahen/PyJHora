@@ -166,6 +166,7 @@ export const HistoryPage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<History size={24} />}
         title={t("history.title")}
         subtitle={t("history.subtitle")}

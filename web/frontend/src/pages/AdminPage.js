@@ -90,6 +90,7 @@ export const AdminPage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<ShieldAlert size={22} />}
         title="Admin console"
         subtitle="Deployment operations — all actions are audit-logged"

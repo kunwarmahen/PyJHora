@@ -1,6 +1,6 @@
 /* Mobile / small-screen polish — loaded last so it can refine the per-page styles.
    The chart SVGs already scale (viewBox + width:100%), grids use auto-fit, and the
-   Dashboard navbar/profile-banner already reflow; this fills the remaining gaps:
+   Dashboard navbar already reflows; this fills the remaining gaps:
    tap targets, iOS input-zoom, the AI chat on phones, and heading/overflow tuning. */
 
 /* Never let a stray wide element cause horizontal scrolling of the page. */

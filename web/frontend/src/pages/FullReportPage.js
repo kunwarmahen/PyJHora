@@ -127,6 +127,7 @@ export const FullReportPage = () => {
   return (
     <div className="dashboard-container report-page">
       <PageHeader
+        showProfile={false}
         icon={<FileText size={24} />}
         title={t("report.title")}
         subtitle={t("report.subtitle")}

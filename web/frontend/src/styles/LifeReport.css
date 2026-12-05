@@ -97,7 +97,6 @@
   .navbar,
   .lr-controls,
   .lr-progress,
-  .profile-banner,
   .recent-readings,
   .card-note:not(.lr-disclaimer) {
     display: none !important;

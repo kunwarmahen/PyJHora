@@ -19,7 +19,6 @@ import { astrologyService } from "../services/api";
 import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { PanchangaPanel } from "../components/PanchangaPanel";
 import { Card } from "../components/Card";
 import { ErrorBanner } from "../components/ErrorBanner";
@@ -585,8 +584,6 @@ export const AlmanacPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
-
           {/* Shared location control for every almanac section */}
           <div className="almanac-locbar">
             <div

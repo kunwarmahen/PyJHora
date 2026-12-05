@@ -77,6 +77,24 @@
   .page-header-title p {
     display: none;
   }
+  /* The title gives way to the chip + hamburger (§94): it wraps, rather than
+     sliding underneath them. Every box on the way down must be allowed to
+     shrink, or the h1 keeps its one-line width. */
+  .navbar > .navbar-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .navbar > .nav-right {
+    flex-shrink: 0;
+  }
+  .page-header-title,
+  .page-header-title > div {
+    min-width: 0;
+  }
+  .page-header-title h1 {
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ---- ErrorBanner ---- */
@@ -1115,4 +1133,144 @@
 }
 .ui-link:hover {
   color: var(--saffron);
+}
+
+/* Click-away layer behind dropdown menus (portal-rendered on body) */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+/* Portal dropdown — fixed-positioned by JS, above all page stacking contexts */
+.portal-menu {
+  position: fixed;
+  z-index: 1101;
+  background: var(--surface);
+  border: 1px solid var(--sandalwood);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+/* ── Active-chart chip in the navbar (§94) ─────────────────────────────────
+   Replaced the ~85px profile banner. Sized to sit beside the hamburger. */
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 14rem;
+  padding: 3px 8px 3px 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.profile-chip:hover,
+.profile-chip[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+.profile-chip:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+.profile-chip__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--marigold) 0%, var(--saffron) 100%);
+  color: var(--text-on-accent);
+}
+.profile-chip__avatar--lg {
+  width: 36px;
+  height: 36px;
+}
+.profile-chip__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-chip__caret {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+/* The popover: who, then the birth facts, then the one action. */
+.portal-menu.profile-chip__panel {
+  padding: var(--space-md);
+  max-height: none;
+  max-width: calc(100vw - 16px);
+}
+.profile-chip__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.profile-chip__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.profile-chip__who strong {
+  color: var(--text-primary);
+}
+.profile-chip__who span {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.profile-chip__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-sm);
+  margin: 0 0 var(--space-md);
+  font-size: 0.8125rem;
+}
+.profile-chip__facts dt {
+  color: var(--text-muted);
+}
+.profile-chip__facts dd {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.profile-chip__change {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--saffron) 0%, var(--vermillion) 100%);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Phones: the avatar alone says "a chart is selected"; tap for whose. */
+@media (max-width: 640px) {
+  .profile-chip {
+    padding: 3px;
+    gap: 0;
+  }
+  .profile-chip__name,
+  .profile-chip__caret {
+    display: none;
+  }
 }

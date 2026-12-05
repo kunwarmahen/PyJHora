@@ -5,7 +5,6 @@ import { BookText, Plus, Pencil, Trash2, Clock, BarChart3 } from "lucide-react";
 import { useProfile } from "../contexts/ProfileContext";
 import { astrologyService } from "../services/api";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { Card } from "../components/Card";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
@@ -188,7 +187,6 @@ export const JournalPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
           <p className="card-note">{t("journal.intro")}</p>
 
           <ErrorBanner message={error} />

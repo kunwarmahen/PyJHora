@@ -8,7 +8,6 @@ import { astrologyService } from "../services/api";
 import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { useSettings } from "../contexts/SettingsContext";
 import "../styles/Dashboard.css";
@@ -171,7 +170,6 @@ export const LifeReportPage = () => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source="life_report" profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
           <p className="card-note">{t("lifeReport.intro")}</p>
 
           <ErrorBanner message={error || jobError} />

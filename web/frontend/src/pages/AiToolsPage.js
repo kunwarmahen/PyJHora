@@ -108,6 +108,7 @@ export const AiToolsPage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<Wrench size={24} />}
         title={t("aiTools.title")}
         subtitle={t("aiTools.subtitle")}

@@ -62,6 +62,7 @@ export const HelpPage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<HelpCircle size={24} />}
         title={t("help.title")}
         subtitle={t("help.subtitle")}

@@ -1,14 +1,14 @@
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, HelpCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { NavDrawer } from "./NavDrawer";
 import { AdvancedNotice } from "./AdvancedOnly";
-import { ThemeToggle } from "./ThemeToggle";
+import { ProfileChip } from "./ProfileChip";
+import { useProfile } from "../contexts/ProfileContext";
 import { AiActivityPill } from "./AiActivity";
 import { HubNav } from "./HubNav";
 import { PageHint } from "./PageHint";
-import { helpLinkForPath } from "../config/help";
 import "../styles/Shared.css";
 
 /**
@@ -17,6 +17,12 @@ import "../styles/Shared.css";
  * across BirthChart / Dhasa / Transit / Compatibility / Ask.
  *
  * accent: "saffron" | "indigo" | "terracotta" | "gold"
+ * showProfile: the active-chart chip (§94). On by default; pages that aren't
+ * about the selected chart (Settings, Help, Compatibility's two people, the
+ * chart of the moment…) turn it off.
+ *
+ * Kept deliberately short: [page actions] [AI pill — only while working]
+ * [chart chip] [☰]. Help, theme, Settings and Logout live in the drawer.
  */
 export const PageHeader = ({
   icon,
@@ -25,10 +31,11 @@ export const PageHeader = ({
   accent = "saffron",
   backTo = "/dashboard",
   right,
+  showProfile = true,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { t } = useTranslation();
+  const { selectedProfile } = useProfile();
   return (
     <>
       {/* Bypass block (WCAG 2.4.1). The drawer behind the hamburger is ~40
@@ -59,18 +66,8 @@ export const PageHeader = ({
           {/* What the AI is writing for you, from any page — a question left
               mid-answer is otherwise invisible until it's saved. */}
           <AiActivityPill />
-          {/* Always-present way out for someone who doesn't understand the page
-              they're on. Icon-only: it must never crowd the page's own actions. */}
-          <button
-            type="button"
-            className="page-help-btn"
-            onClick={() => navigate(helpLinkForPath(location.pathname))}
-            title={t("nav.help")}
-            aria-label={t("nav.help")}
-          >
-            <HelpCircle size={18} />
-          </button>
-          <ThemeToggle />
+          {/* Whose chart this is — replaced the full-width profile banner. */}
+          {showProfile && <ProfileChip profile={selectedProfile} />}
           <NavDrawer />
         </div>
       </header>

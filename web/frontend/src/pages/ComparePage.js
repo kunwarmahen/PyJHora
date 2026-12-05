@@ -205,6 +205,7 @@ export const ComparePage = () => {
   return (
     <div className="dashboard-container mandala-bg">
       <PageHeader
+        showProfile={false}
         icon={<GitCompareArrows size={24} />}
         title={t("compare.title")}
         subtitle={t("compare.subtitle")}

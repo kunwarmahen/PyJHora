@@ -1,6 +1,5 @@
 import { clickable } from "../utils/a11y";
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -40,7 +39,7 @@ import { exportConversationPdf } from "../utils/exportConversation";
 import { NorthIndianChart } from "../components/NorthIndianChart";
 import { PageHeader } from "../components/PageHeader";
 import { AdvancedOnly } from "../components/AdvancedOnly";
-import { ProfileBanner } from "../components/ProfileBanner";
+import { PortalMenu } from "../components/PortalMenu";
 import { ChatComposer } from "../components/chat/ChatComposer";
 import { StreamingMarkdown } from "../components/chat/StreamingMarkdown";
 import "../styles/Dashboard.css";
@@ -161,57 +160,6 @@ const TraceNode = ({ icon, dotBg, dotBorder, isFirst, isLast, children }) => (
     <div className="trace-node__body">{children}</div>
   </div>
 );
-
-/**
- * A dropdown menu rendered in a portal on document.body with fixed positioning,
- * anchored to a trigger element. This escapes every ancestor stacking context /
- * overflow on the page (the chart cards below the banner create stacking
- * contexts via their fade-in transform, which otherwise hide an in-flow menu).
- * Auto-flips above the anchor when there isn't room below.
- */
-const PortalMenu = ({ anchorRef, open, onClose, align = "left", width = 220, children }) => {
-  const [pos, setPos] = useState(null);
-
-  useLayoutEffect(() => {
-    if (!open || !anchorRef.current) {
-      setPos(null);
-      return;
-    }
-    const place = () => {
-      const r = anchorRef.current.getBoundingClientRect();
-      const openUp = window.innerHeight - r.bottom < 300;
-      setPos({
-        left: Math.max(8, align === "right" ? r.right - width : r.left),
-        top: openUp ? undefined : r.bottom + 4,
-        bottom: openUp ? window.innerHeight - r.top + 4 : undefined,
-      });
-    };
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, [open, align, width, anchorRef]);
-
-  if (!open || !pos) return null;
-  return createPortal(
-    <>
-      {/* Closes the menu on an outside click; the menu itself is the control. */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
-      <div className="menu-backdrop" onClick={onClose} aria-hidden="true" />
-      <div
-        className="portal-menu"
-        role="menu"
-        style={{ top: pos.top, bottom: pos.bottom, left: pos.left, minWidth: width }}
-      >
-        {children}
-      </div>
-    </>,
-    document.body
-  );
-};
 
 export const AskAstrologerPage = () => {
   const checklist = useChecklist();
@@ -1169,64 +1117,55 @@ export const AskAstrologerPage = () => {
       <main id="page-content" className="page-main">
         {/* Content */}
         <div className="dashboard-content">
-          <ProfileBanner
-            profile={selectedProfile}
-            actions={
-              <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
-                <button onClick={startNewConversation} className="change-profile-btn">
-                  <Plus size={16} />
-                  <span>{t("ask.newChat")}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setShowHistory((v) => !v);
-                    refreshConversations();
-                  }}
-                  className="change-profile-btn"
-                >
-                  <History size={16} />
-                  <span>
-                    {t("ask.history")}
-                    {conversations.length ? ` (${conversations.length})` : ""}
-                  </span>
-                </button>
-                <button
-                  ref={exportBtnRef}
-                  onClick={() => setExportMenuOpen((v) => !v)}
-                  className="change-profile-btn"
-                  disabled={!messages.some((m) => m.type === "ai" && m.content)}
-                  title={t("ask.exportTitle")}
-                >
-                  <Download size={16} />
-                  <span>{t("ask.export")}</span>
-                  <ChevronDown size={14} />
-                </button>
-                <PortalMenu
-                  anchorRef={exportBtnRef}
-                  open={exportMenuOpen}
-                  onClose={() => setExportMenuOpen(false)}
-                  align="left"
-                  width={200}
-                >
-                  <button className="export-menu-item" onClick={handleExport}>
-                    <FileText size={15} />
-                    <span>{t("ask.markdown")}</span>
-                  </button>
-                  <button className="export-menu-item" onClick={handleExportPdf}>
-                    <FileType size={15} />
-                    <span>{t("ask.pdf")}</span>
-                  </button>
-                </PortalMenu>
-                <button
-                  onClick={() => navigate("/profile-selection", returnHere())}
-                  className="change-profile-btn"
-                >
-                  <Star size={16} />
-                  <span>{t("common.changeChart")}</span>
-                </button>
-              </div>
-            }
-          />
+          {/* The conversation's own actions. They used to ride in the profile
+              banner; the banner became a navbar chip (§94), so they get a slim
+              row of their own instead of crowding the navbar. */}
+          <div className="ask-toolbar" role="toolbar" aria-label={t("ask.toolbar")}>
+            <button onClick={startNewConversation} className="ask-toolbar__btn">
+              <Plus size={16} />
+              <span>{t("ask.newChat")}</span>
+            </button>
+            <button
+              onClick={() => {
+                setShowHistory((v) => !v);
+                refreshConversations();
+              }}
+              className="ask-toolbar__btn"
+            >
+              <History size={16} />
+              <span>
+                {t("ask.history")}
+                {conversations.length ? ` (${conversations.length})` : ""}
+              </span>
+            </button>
+            <button
+              ref={exportBtnRef}
+              onClick={() => setExportMenuOpen((v) => !v)}
+              className="ask-toolbar__btn"
+              disabled={!messages.some((m) => m.type === "ai" && m.content)}
+              title={t("ask.exportTitle")}
+            >
+              <Download size={16} />
+              <span>{t("ask.export")}</span>
+              <ChevronDown size={14} />
+            </button>
+            <PortalMenu
+              anchorRef={exportBtnRef}
+              open={exportMenuOpen}
+              onClose={() => setExportMenuOpen(false)}
+              align="left"
+              width={200}
+            >
+              <button className="export-menu-item" onClick={handleExport}>
+                <FileText size={15} />
+                <span>{t("ask.markdown")}</span>
+              </button>
+              <button className="export-menu-item" onClick={handleExportPdf}>
+                <FileType size={15} />
+                <span>{t("ask.pdf")}</span>
+              </button>
+            </PortalMenu>
+          </div>
 
           {/* History panel */}
           {showHistory && (

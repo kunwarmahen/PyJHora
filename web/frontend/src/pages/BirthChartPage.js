@@ -25,7 +25,6 @@ import { SouthIndianChart } from "../components/SouthIndianChart";
 import { PlanetExplorer } from "../components/PlanetExplorer";
 import { PanchangaPanel } from "../components/PanchangaPanel";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -292,8 +291,6 @@ export const BirthChartPage = () => {
       <main id="page-content" className="page-main">
         {/* Content */}
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
-
           <ErrorBanner message={error} />
 
           {/* Loading State */}

@@ -9,7 +9,6 @@ import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { PageHeader } from "../components/PageHeader";
 import { Tabs, useTabs } from "../components/Tabs";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { Card } from "../components/Card";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
@@ -594,8 +593,6 @@ export const TimelinePage = () => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source="timeline" profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
-
           <Tabs tabs={tabs} active={tab} onChange={setTab} ariaLabel={t("timeline.title")} />
 
           {tab === "upcoming" && <UpcomingPanel profileId={selectedProfile?._id} locale={locale} />}

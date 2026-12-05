@@ -22,7 +22,6 @@ import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { intlLocale } from "../utils/format";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -208,8 +207,6 @@ const PeriodDigestPage = ({ period }) => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source={source} profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
-
           <div className="page-controls">
             <div className="controls-group">
               <div className="stepper">

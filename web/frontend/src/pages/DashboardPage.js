@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../contexts/AuthContext";
 import { useProfile } from "../contexts/ProfileContext";
-import { LogOut, Sparkles, Settings, HelpCircle, Search, X } from "lucide-react";
-import { ProfileBanner } from "../components/ProfileBanner";
+import { Sparkles, Search, X } from "lucide-react";
+import { ProfileChip } from "../components/ProfileChip";
 import { LocationPrompt } from "../components/LocationPrompt";
 import { NavDrawer } from "../components/NavDrawer";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { AiActivityPill } from "../components/AiActivity";
 import { NowChartWidget } from "../components/NowChartWidget";
 import { UiModeToggle } from "../components/UiModeToggle";
@@ -26,17 +24,10 @@ import "../styles/Dashboard.css";
 import { returnHere } from "../utils/returnTo";
 
 export const DashboardPage = () => {
-  const { user, logout } = useAuth();
   const { selectedProfile, clearProfile } = useProfile();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { settings } = useSettings();
-
-  const handleLogout = async () => {
-    await logout();
-    clearProfile();
-    navigate("/login");
-  };
 
   const handleChangeProfile = () => {
     clearProfile();
@@ -139,49 +130,21 @@ export const DashboardPage = () => {
           <BrandLogo className="brand-icon" size={32} />
           <h1>{SITE_TITLE}</h1>
         </div>
+        {/* Kept to three things (§94): the AI pill (only while working), whose
+            chart this is, and the drawer — which holds Help, theme, Settings,
+            Logout and your account name, all of which used to sit here too. */}
         <div className="nav-right">
-          <div className="user-info">
-            <span className="welcome-text">{t("dashboard.welcome")}</span>
-            <span className="username">{user?.name || user?.username}</span>
-          </div>
           <AiActivityPill />
-          <ThemeToggle />
-          <button
-            onClick={() => navigate("/help")}
-            className="logout-btn"
-            title={t("nav.help")}
-            aria-label={t("nav.help")}
-          >
-            <HelpCircle size={18} />
-          </button>
-          <button
-            onClick={() => navigate("/settings")}
-            className="logout-btn"
-            title={t("nav.settings")}
-            aria-label={t("nav.settings")}
-          >
-            <Settings size={18} />
-          </button>
-          <button
-            onClick={handleLogout}
-            className="logout-btn"
-            title={t("common.logout")}
-            aria-label={t("common.logout")}
-          >
-            <LogOut size={18} />
-            <span>{t("common.logout")}</span>
-          </button>
+          <ProfileChip
+            profile={selectedProfile}
+            onChangeProfile={handleChangeProfile}
+            changeIcon={<Sparkles size={15} />}
+          />
           <NavDrawer />
         </div>
       </nav>
 
       <div className="dashboard-content">
-        <ProfileBanner
-          profile={selectedProfile}
-          onChangeProfile={handleChangeProfile}
-          changeIcon={<Sparkles size={16} />}
-        />
-
         <LocationPrompt />
 
         {/* The newcomer's first week (§76.4) — hides itself when done or dismissed. */}

@@ -15,7 +15,6 @@ import Markdown from "../components/Markdown";
 import { useProfile } from "../contexts/ProfileContext";
 import { astrologyService } from "../services/api";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -249,8 +248,6 @@ export const AdvancedPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
-
           <ErrorBanner message={error} />
 
           {/* §79.3 — these used to be repeated here. Each now has one home, and

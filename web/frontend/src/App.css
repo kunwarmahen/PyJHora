@@ -195,11 +195,9 @@
   --tile-title-size: 1.05rem;
   --tile-text-size: 0.8rem;
   --tile-text-leading: 1.45;
-  /* Profile banner (the "who am I looking at" tile on every chart page). */
+  /* Padding of banner-style tiles. (The profile banner this was named for
+     became a navbar chip in §94.) */
   --banner-pad: 14px;
-  --banner-mb: 16px;
-  --avatar-size: 52px;
-  --banner-name-size: 1.2rem;
   --now-chart-size: 150px;
 }
 
@@ -221,9 +219,6 @@
   --tile-text-size: 0.9375rem;
   --tile-text-leading: 1.6;
   --banner-pad: var(--space-xl);
-  --banner-mb: var(--space-3xl);
-  --avatar-size: 80px;
-  --banner-name-size: 1.75rem;
   --now-chart-size: 190px;
 }
 

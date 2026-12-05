@@ -9284,3 +9284,12 @@ for them. Rather than aliases, two focused tools that each add something:
   filters hold, bad input is a ToolError, the empty case explains itself, and every sandhi date
   at every depth is a real child-period start.
 
+
+## §94 The profile banner took ~85px on every chart page; the navbar was crowded (owner ask 2026-12-05) — ✅ SHIPPED 2026-12-05
+
+- **Banner → navbar chip.** `ProfileBanner` is gone (35 pages). `PageHeader` renders `ProfileChip` (avatar + profile name ▾) from `useProfile()`; its popover (shared `PortalMenu`, role=dialog, Esc closes) holds birth name/date/time/place + Change Chart. `showProfile={false}` on the 9 pages that never had the banner (Settings, Help, Admin, AI Tools, History, Compare, Compatibility, Full Report, Now Chart). Phones: avatar only.
+- **Navbar decluttered** to `[page actions] [AI pill — only while working] [chip] [☰]`. Theme toggle and Help moved into the drawer footer (Help now opens `helpLinkForPath` for the current page, as the "?" did). Dashboard navbar dropped Welcome/username, Theme, Help, Settings, Logout — all already in the drawer.
+- **Ask** page's New chat / History / Export became a slim `.ask-toolbar` row; its duplicate Change Chart went (the chip has it). `PortalMenu` extracted from AskAstrologerPage to `components/PortalMenu.js`; its CSS moved Chat.css → Shared.css.
+- `.dashboard-content` top padding space-3xl → space-xl (was sized to sit above the banner). Dead density tokens `--banner-mb/--avatar-size/--banner-name-size` removed; `--banner-pad` stays (still used). `.change-profile-btn` kept — SharedChartPage's "Open the app" uses it.
+- **Trap fixed:** `.dashboard-container .navbar h1 { nowrap }` (meant for the dashboard brand) also caught every PageHeader title, so on phones a long title slid under the chip. Now `.navbar-brand > h1`, and the phone header lets the title wrap.
+- Strings: `profileChip.label`, `ask.toolbar` (en/hi/sa).

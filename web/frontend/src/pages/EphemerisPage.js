@@ -7,7 +7,6 @@ import { useSettings } from "../contexts/SettingsContext";
 import { astrologyService } from "../services/api";
 import { intlLocale } from "../utils/format";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
 import { Card } from "../components/Card";
@@ -120,8 +119,6 @@ export const EphemerisPage = () => {
       />
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
-          <ProfileBanner profile={selectedProfile} />
-
           {/* Controls: window nav + span */}
           <div className="page-controls">
             <div className="controls-group">

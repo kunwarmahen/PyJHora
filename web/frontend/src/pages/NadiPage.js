@@ -8,7 +8,6 @@ import { astrologyService } from "../services/api";
 import { useRestoreReading } from "../hooks/useRestoreReading";
 import { RecentReadings } from "../components/RecentReadings";
 import { PageHeader } from "../components/PageHeader";
-import { ProfileBanner } from "../components/ProfileBanner";
 import { Card } from "../components/Card";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { LoadingState } from "../components/LoadingState";
@@ -157,8 +156,6 @@ export const NadiPage = () => {
       <main id="page-content" className="page-main">
         <div className="dashboard-content">
           <RecentReadings source="nadi" profileId={selectedProfile?._id} />
-          <ProfileBanner profile={selectedProfile} />
-
           <p className="card-note">{t("nadi.intro")}</p>
 
           <div className="page-controls">
