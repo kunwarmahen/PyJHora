@@ -9293,3 +9293,8 @@ for them. Rather than aliases, two focused tools that each add something:
 - `.dashboard-content` top padding space-3xl → space-xl (was sized to sit above the banner). Dead density tokens `--banner-mb/--avatar-size/--banner-name-size` removed; `--banner-pad` stays (still used). `.change-profile-btn` kept — SharedChartPage's "Open the app" uses it.
 - **Trap fixed:** `.dashboard-container .navbar h1 { nowrap }` (meant for the dashboard brand) also caught every PageHeader title, so on phones a long title slid under the chip. Now `.navbar-brand > h1`, and the phone header lets the title wrap.
 - Strings: `profileChip.label`, `ask.toolbar` (en/hi/sa).
+
+### §94a Initials in the chip when the account has several profiles (owner ask 2026-12-05) — ✅ SHIPPED 2026-12-05
+
+- `ProfileChip` shows the profile's first letter instead of the person icon once `profiles.length > 1` (one profile: nothing to tell apart, icon stays). `utils/profileInitial.js` takes the first **grapheme** (Intl.Segmenter; Array.from fallback) so "किरण" → "कि", not a bare consonant; empty name → icon.
+- **Trap:** a reload restores only `selectedProfile` from localStorage — `profiles` stayed `[]` on every page but the picker, so the count read as zero. ProfileContext now loads the list once per session when a profile is selected and the list is empty (ref-guarded so a short list never refetches).

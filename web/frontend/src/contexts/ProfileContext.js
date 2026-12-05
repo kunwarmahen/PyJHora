@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { API_URL } from "../services/api";
 import { claimPrefsOwner } from "../config/prefsOwner";
 import {
@@ -313,6 +313,20 @@ export const ProfileProvider = ({ children }) => {
   // the account that signs in isn't the one this browser was serving, drop it:
   // whoever just arrived must not open the app looking at someone else's chart.
   // AuthContext has already cleared the stored copy — this is the live state.
+  // A reload restores only the selected profile (from localStorage), not the
+  // list — so "how many charts does this account have" read as zero on every
+  // page but the picker. The navbar chip needs that count (it shows initials
+  // once there is more than one, §94a), so fetch the list once, quietly, when a
+  // profile is selected and the list hasn't been loaded. Once per session: an
+  // account whose list really is short must not refetch on every render.
+  const listTried = useRef(false);
+  useEffect(() => {
+    if (!user || !selectedProfile || profiles.length || listTried.current) return;
+    listTried.current = true;
+    loadProfiles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, selectedProfile, profiles.length]);
+
   useEffect(() => {
     if (user?.username && claimPrefsOwner(user.username)) clearProfile();
     // eslint-disable-next-line react-hooks/exhaustive-deps

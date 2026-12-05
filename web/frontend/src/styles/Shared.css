@@ -1197,6 +1197,15 @@
   width: 36px;
   height: 36px;
 }
+/* The profile's first letter, when the account has more than one (§94a). */
+.profile-chip__initial {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.profile-chip__avatar--lg .profile-chip__initial {
+  font-size: 1.125rem;
+}
 .profile-chip__name {
   min-width: 0;
   overflow: hidden;
