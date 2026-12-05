@@ -1090,6 +1090,154 @@ def _nakshatra_gochara(bd, ayanamsa, current_date: Optional[str] = None,
     }
 
 
+# ── §93: two-chart, cuspal and activation tools ────────────────────────────── #
+def _profile_directory(bd) -> List[Dict[str, Any]]:
+    """The caller's other saved profiles, pre-hung on birth_details as
+    `_profiles` by `deps.attach_profile_directory` (DB-backed, so async; the
+    dispatch is sync — same convention as `_journal`). A scoped API token only
+    ever sees the profiles it may see."""
+    return [p for p in (bd.get("_profiles") or [])
+            if not (p["birth_details"].get("dob") == bd.get("dob")
+                    and p["birth_details"].get("tob") == bd.get("tob"))]
+
+
+def _compatibility(bd, ayanamsa, partner_profile_id: Optional[str] = None,
+                   this_person: Optional[str] = None, **_):
+    others = _profile_directory(bd)
+    listing = [{"profile_id": p["id"], "profile_name": p["profile_name"]} for p in others]
+    partner = next((p for p in others if p["id"] == partner_profile_id), None)
+    if partner is None:
+        return {"needs": "partner_profile_id",
+                "available_profiles": listing,
+                "note": ("Call again with the partner's profile_id from this list. "
+                         "If the partner is not listed, ask the user to save their "
+                         "birth details as a profile first."
+                         if listing else
+                         "No other saved profile is visible. Ask the user to save "
+                         "the partner's birth details as a profile first.")}
+    if this_person not in ("male", "female"):
+        return {"needs": "this_person",
+                "note": ("Ashtakoota is directional (the boy's star against the "
+                         "girl's). Pass this_person='male' or 'female' for the "
+                         "profile being read; ask the user if you don't know.")}
+    me, them = bd, partner["birth_details"]
+    m, f = (me, them) if this_person == "male" else (them, me)
+
+    def side(prefix, d):
+        return {f"{prefix}_dob": d["dob"], f"{prefix}_tob": d["tob"],
+                f"{prefix}_place": d.get("place", ""),
+                f"{prefix}_lat": d.get("latitude"), f"{prefix}_lon": d.get("longitude"),
+                f"{prefix}_tz": d.get("timezone")}
+    kw = {**side("male", m), **side("female", f)}
+    c = AstrologyCompute.get_compatibility(
+        **kw, tz=next((z for z in (m.get("timezone"), f.get("timezone"))
+                       if z is not None), 5.5))
+    if "error" in c:
+        return c
+    ws = AstrologyCompute.get_marriage_workspace(**kw, ayanamsa=ayanamsa)
+    me_key, them_key = ("male", "female") if this_person == "male" else ("female", "male")
+    star = {"male": c.get("boy"), "female": c.get("girl")}
+    seventh = (ws.get("seventh_house") or {}) if ws.get("status") == "success" else {}
+    mangal = dict(c.get("mangal_dosha") or {})
+    mangal["this_profile"] = mangal.pop("boy" if this_person == "male" else "girl", None)
+    mangal["partner"] = mangal.pop("girl" if this_person == "male" else "boy", None)
+    return {
+        "partner_profile": partner["profile_name"],
+        "this_profile_is": this_person,
+        "moon_star": {"this_profile": star[me_key], "partner": star[them_key]},
+        "ashtakoota": {"total": c.get("total_score"), "max": c.get("max_score"),
+                       "verdict": c.get("status"), "kootas": c.get("kootas")},
+        "dashakoota": c.get("dashakoota"),
+        "mangal_dosha": mangal,
+        "seventh_house": {"this_profile": seventh.get(me_key),
+                          "partner": seventh.get(them_key)},
+        "note": ("Guna milan is one input, not the verdict: read each chart's 7th "
+                 "house, its lord, Venus/Jupiter and the D9 alongside it. Houses "
+                 "in seventh_house are counted from each person's own Lagna."),
+    }
+
+
+def _bhava_chalit(bd, ayanamsa, method: str = "SRIPATI", **_):
+    r = AstrologyCompute.get_bhava_chart(method=method, ayanamsa=ayanamsa, **_args(bd))
+    if r.get("status") != "success":
+        return r
+    from astrology import ZODIAC_NAMES
+    lagna_sign = ZODIAC_NAMES.index(r["ascendant_sign_name"])
+    planets, shifted = [], []
+    for nm, p in r["planets"].items():
+        whole = (ZODIAC_NAMES.index(p["sign_name"]) - lagna_sign) % 12 + 1
+        row = {"planet": nm, "sign_name": p["sign_name"], "degrees": p["degrees"],
+               "house_whole_sign": whole, "bhava_by_cusp": p["bhava"],
+               "shifted": whole != p["bhava"]}
+        planets.append(row)
+        if row["shifted"]:
+            shifted.append(f"{nm}: whole-sign house {whole} → bhava {p['bhava']}")
+    return {
+        "method": r["method"], "method_label": r["method_label"],
+        "method_note": r["method_note"],
+        "lagna": {"sign_name": r["ascendant_sign_name"], "degrees": r["lagna"]["degrees"]},
+        "planets": planets,
+        "shifted": shifted,
+        "bhavas": [{"bhava": h["bhava"], "cusp_sign_name": h["sign_name"],
+                    "start_deg": h["start"], "cusp_deg": h["cusp"], "end_deg": h["end"],
+                    "planets": h["planets"]} for h in r["houses"]],
+        "note": ("Whole-sign houses from the Lagna stay the primary frame for this "
+                 "app's readings. A shifted planet sits near a cusp: its results "
+                 "can flow through the bhava it falls in by cusp, so mention both "
+                 "and lean on the dasha to decide which shows."),
+    }
+
+
+def _activation_windows(bd, ayanamsa, months: int = 12,
+                        current_tz: Optional[float] = None,
+                        from_date: Optional[str] = None, **_):
+    import timezones
+    r = AstrologyCompute.get_activation_windows(
+        months=months,
+        from_date=(_check_date(from_date, "from_date")
+                   or timezones.today_at_offset(current_tz)),
+        ayanamsa=ayanamsa, **_args(bd))
+    if r.get("status") != "success":
+        return r
+    r.pop("status", None)
+    r["foundation"] = _FOUNDATION_NOTE
+    # Ranked dasha-linked first; the long tail of fast Mars touches is noise for
+    # a model that needs the next few things that matter.
+    r["activations_total"] = len(r["activations"])
+    r["activations"] = r["activations"][:60]
+    return r
+
+
+def _journal_patterns(bd, ayanamsa, **_):
+    entries = bd.get("_journal") or []
+    outcomes = bd.get("_outcomes") or []
+    out: Dict[str, Any] = {}
+    if entries:
+        r = AstrologyCompute.get_journal_patterns(entries=entries, ayanamsa=ayanamsa,
+                                                  **_args(bd))
+        if r.get("status") != "success":
+            return r
+        r.pop("status", None)
+        out["journal"] = r
+    else:
+        out["journal"] = {"entries_used": 0,
+                          "note": "No journal entries are logged for this person."}
+    # Settled reading outcomes already carry the dasha running when the reading
+    # was made (`running_then`); group the user's verdicts by it.
+    by_period: Dict[str, Dict[str, int]] = {}
+    for o in outcomes:
+        key = o.get("running_then") or "unknown"
+        v = o.get("user_reported") or "unknown"
+        by_period.setdefault(key, {})
+        by_period[key][v] = by_period[key].get(v, 0) + 1
+    out["reading_outcomes_by_dasha"] = [{"dasha_period": k, "verdicts": v}
+                                        for k, v in by_period.items()]
+    if not entries and not outcomes:
+        out["note"] = ("Nothing logged yet: no pattern can be read. Suggest the "
+                       "user log key life events in the Astro-journal.")
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Registry
 # --------------------------------------------------------------------------- #
@@ -1753,6 +1901,71 @@ TOOLS: Dict[str, _Tool] = {t.name: t for t in [
         _applicable_dashas,
     ),
     _Tool(
+        "get_compatibility",
+        "Marriage / partnership compatibility between this profile and ANOTHER "
+        "saved profile: Ashtakoota (guna milan, 36 points, each koota scored), "
+        "Dashakoota (10 poruthams), Mangal dosha on both sides with cancellations, "
+        "and each person's 7th house (lord, occupants, karakas, Upapada). Use for "
+        "'are we compatible', 'match my chart with X', partnership questions. "
+        "Call without partner_profile_id to list the profiles you can pair with.",
+        {"type": "object", "properties": {
+            "partner_profile_id": {"type": "string",
+                                   "description": "The other person's profile_id; "
+                                                  "omit to get the list."},
+            "this_person": {"type": "string", "enum": ["male", "female"],
+                            "description": "Gender of the profile being read — "
+                                           "Ashtakoota is directional."}},
+         "required": []},
+        _compatibility,
+    ),
+    _Tool(
+        "get_bhava_chalit",
+        "Bhava Chalit / cuspal houses (Sripati by default; also Placidus, KP, "
+        "Equal): each bhava's cusp, and for every graha its whole-sign house next "
+        "to the bhava it falls in by cusp, with the planets that SHIFT listed. Use "
+        "when a graha sits near a sign edge, the birth time is uncertain by a few "
+        "minutes, or a question hinges on whether a planet is 'really' in a house.",
+        {"type": "object", "properties": {
+            "method": {"type": "string",
+                       "enum": ["SRIPATI", "PLACIDUS", "KP", "EQUAL"],
+                       "default": "SRIPATI"}},
+         "required": []},
+        _bhava_chalit,
+    ),
+    _Tool(
+        "get_activation_windows",
+        "WHEN a house or natal graha is activated, by Vedic transit rules: "
+        "(1) DOUBLE TRANSIT — dated windows when Jupiter and Saturn BOTH occupy "
+        "or aspect (graha drishti) a house or its lord, the classical trigger for "
+        "that house's events; (2) transit ACTIVATIONS — Jupiter, Saturn, Rahu, "
+        "Ketu and Mars occupying or aspecting each natal graha's sign, with "
+        "retrograde re-entries; (3) DASHA HANDOVERS — Mahadasha/Antardasha change "
+        "dates with what is active on that day. Every window is flagged where it "
+        "involves a running dasha lord. Use for 'when will I marry / change job / "
+        "buy property', timing a house, or 'what does this transit touch'. Read "
+        "the natal promise first (get_reading_context). Pass `from_date` to look "
+        "at a past stretch.",
+        {"type": "object", "properties": {
+            "months": {"type": "integer", "default": 12,
+                       "description": "Window length in months (1-36)."},
+            "from_date": {"type": "string",
+                          "description": "YYYY-MM-DD the window starts; omit for today."}},
+         "required": []},
+        _activation_windows,
+    ),
+    _Tool(
+        "get_journal_patterns",
+        "Patterns in the user's OWN logged life: groups their Astro-journal events "
+        "by the Vimsottari Maha/Antar lords running on each date and the houses "
+        "Jupiter (from the Lagna) and Saturn (from the Moon) were transiting, plus "
+        "how their past readings landed grouped by the dasha then running. Use for "
+        "'which periods brought my career moves', 'does Saturn in my 10th show "
+        "up', or to check which chart mechanics have actually shown in their life. "
+        "It is testimony, not statistics — say so.",
+        _EMPTY_PARAMS,
+        _journal_patterns,
+    ),
+    _Tool(
         "search_classical_texts",
         "Search the local corpus of classical Jyotish texts (BPHS, Saravali, "
         "Phaladeepika, …) for passages relevant to a topic, so you can GROUND and "
@@ -1815,9 +2028,11 @@ ALWAYS_TOOLS: List[str] = [
     "get_sarvatobhadra_chakra", "get_kota_chakra",
     "get_kaala_chakra", "get_tripataki_chakra",
     "get_saturn_transits", "get_upcoming_events", "get_reading_context",
+    "get_activation_windows", "get_bhava_chalit", "get_compatibility",
     # get_nakshatra_profile / get_gochara_phala are section-toggled (SECTION_TOOL),
     # not always-on, so their Ask context chips can turn them off.
-    "get_journal_entries", "get_reading_outcomes", "search_classical_texts",
+    "get_journal_entries", "get_reading_outcomes", "get_journal_patterns",
+    "search_classical_texts",
 ]
 
 
@@ -1870,8 +2085,10 @@ _DISPLAY: Dict[str, Dict[str, str]] = {
     "get_friendships":      {"label": "Planetary friendships & house lords", "category": "Core chart"},
     "get_nakshatra_profile": {"label": "Nakshatra (birth star) profile + tarabala", "category": "Core chart"},
     "get_divisional_chart": {"label": "Divisional (varga) charts", "category": "Core chart"},
+    "get_bhava_chalit":     {"label": "Bhava Chalit (cuspal houses, shifted planets)", "category": "Core chart"},
     "get_life_timeline":    {"label": "Life timeline (dasha + transits)", "category": "Timing"},
     "get_upcoming_events":  {"label": "What's coming (forward calendar)", "category": "Timing"},
+    "get_activation_windows": {"label": "Activation windows (double transit + dasha handovers)", "category": "Timing"},
     "get_saturn_transits":  {"label": "Sade Sati & Saturn transits", "category": "Timing"},
     "get_dasha_chain":      {"label": "Running dasha periods",  "category": "Timing"},
     "get_dasha_children":   {"label": "Dasha sub-periods",      "category": "Timing"},
@@ -1911,6 +2128,8 @@ _DISPLAY: Dict[str, Dict[str, str]] = {
     "get_jaimini":          {"label": "Jaimini (Karakamsa)",     "category": "Systems"},
     "get_journal_entries":  {"label": "Astro-journal (your logged life events)", "category": "Your data"},
     "get_reading_outcomes": {"label": "Did this land? (how past readings turned out)", "category": "Your data"},
+    "get_journal_patterns": {"label": "Journal patterns (your events by dasha + transit)", "category": "Your data"},
+    "get_compatibility":    {"label": "Compatibility with another profile (Ashtakoota, Dashakoota, Mangal, 7th house)", "category": "Systems"},
     "search_classical_texts": {"label": "Classical texts (cited shlokas)", "category": "Sources"},
 }
 

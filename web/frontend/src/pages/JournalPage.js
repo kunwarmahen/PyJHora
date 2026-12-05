@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookText, Plus, Pencil, Trash2, Clock } from "lucide-react";
+import { BookText, Plus, Pencil, Trash2, Clock, BarChart3 } from "lucide-react";
 import { useProfile } from "../contexts/ProfileContext";
 import { astrologyService } from "../services/api";
 import { PageHeader } from "../components/PageHeader";
@@ -15,6 +15,7 @@ import "../styles/Dashboard.css";
 import "../styles/Shared.css";
 import "../styles/Journal.css";
 import { returnHere } from "../utils/returnTo";
+import { useLocalizeName } from "../i18n/localizeName";
 
 const fmt = (dateStr, locale) => {
   try {
@@ -55,6 +56,7 @@ const emptyForm = () => ({
 export const JournalPage = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const ln = useLocalizeName();
   const locale = intlLocale(i18n.language);
   const { selectedProfile } = useProfile();
   const { settings } = useSettings();
@@ -65,6 +67,7 @@ export const JournalPage = () => {
   const [error, setError] = useState("");
   const [form, setForm] = useState(emptyForm());
   const [saving, setSaving] = useState(false);
+  const [patterns, setPatterns] = useState(null);
 
   const birthDetails = useMemo(
     () =>
@@ -102,6 +105,23 @@ export const JournalPage = () => {
     }
     load();
   }, [selectedProfile, navigate, load]);
+
+  // §93 — what the logged events had in common, recomputed whenever the list
+  // changes. Best-effort: the journal still works if this fails.
+  useEffect(() => {
+    if (!birthDetails || !entries.length) {
+      setPatterns(null);
+      return;
+    }
+    let live = true;
+    astrologyService
+      .journalPatterns({ birth_details: birthDetails, profile_id: selectedProfile?._id, ayanamsa })
+      .then((r) => live && setPatterns(r.data))
+      .catch(() => live && setPatterns(null));
+    return () => {
+      live = false;
+    };
+  }, [entries, birthDetails, selectedProfile, ayanamsa]);
 
   const save = async (e) => {
     e.preventDefault();
@@ -239,6 +259,52 @@ export const JournalPage = () => {
               </div>
             </form>
           </Card>
+
+          {patterns && patterns.entries_used > 0 && (
+            <Card
+              title={t("journal.patterns.title")}
+              icon={<BarChart3 size={22} />}
+              accent="terracotta"
+              className="mt-xl"
+            >
+              <p className="card-note">{t("journal.patterns.intro")}</p>
+              <div className="jrn-patterns">
+                {[
+                  ["by_dasha_period", "byDasha"],
+                  ["by_saturn_house_from_moon", "bySaturn"],
+                  ["by_jupiter_house_from_lagna", "byJupiter"],
+                ].map(([key, label]) => (
+                  <div key={key} className="jrn-patterns__group">
+                    <h3 className="jrn-patterns__head">{t(`journal.patterns.${label}`)}</h3>
+                    <ul>
+                      {patterns[key].slice(0, 6).map((g) => (
+                        <li key={g.key}>
+                          <b>
+                            {key === "by_dasha_period"
+                              ? String(g.key)
+                                  .split("/")
+                                  .map((l) => ln(l, "graha"))
+                                  .join("/")
+                              : t("journal.patterns.house", { count: g.key, ordinal: true })}
+                          </b>{" "}
+                          · {t("journal.patterns.events", { count: g.count })} (
+                          {Object.entries(g.categories)
+                            .map(([c, n]) => `${t(`journal.cat.${c}`)} ${n}`)
+                            .join(", ")}
+                          )
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <p className="card-note">
+                {patterns.entries_used < 8
+                  ? t("journal.patterns.tooFew")
+                  : t("journal.patterns.caution")}
+              </p>
+            </Card>
+          )}
 
           {/* Timeline list */}
           <div className="mt-xl">

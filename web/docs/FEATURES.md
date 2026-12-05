@@ -607,6 +607,9 @@ Also here: **Nakshatra Profile** (`/nakshatra`) — your birth star with its cla
   Placidus, KP (Krishnamurti), and Equal (KN Rao)
 - Renders the Bhava Chalit Kundali (North / South style) plus a **house-cusp table** —
   each bhava with its sign, cusp (bhava madhya as `d°mm' Sign`), and the grahas in it
+- The AI can read it too (`get_bhava_chalit`, §93): every graha's whole-sign house beside
+  its cuspal bhava, with the ones that **shift** listed — for planets near a sign edge or a
+  birth time that's only roughly known
 
 ### Advanced Details (`/advanced`)
 
@@ -930,7 +933,7 @@ copy of the Birth Chart positions and of the Transits table, no header, and it i
 
 ## Dasha & Timeline
 
-Also here: **Life Timeline** (`/timeline`) — one clickable axis with the Vimsottari bands, Saturn phases, ingresses and eclipses, and a **What's coming** tab with optional event alerts (§70).
+Also here: **Life Timeline** (`/timeline`) — one clickable axis with the Vimsottari bands, Saturn phases, ingresses and eclipses, and a **What's coming** tab with optional event alerts (§70), and a **When it activates** tab (§93): **double transit** windows (Jupiter and Saturn both occupying or aspecting a house or its lord, the K.N. Rao rule), the slow planets touching each natal graha by sign-based graha drishti (retrograde re-entries marked), and Mahadasha/Antardasha **handover** dates with what's active that day. Rows involving a running dasha lord are starred. The AI tool is `get_activation_windows`.
 
 ### Dhasa Periods
 
@@ -1092,10 +1095,13 @@ Also here: **Compare Charts** (`/compare`) — two saved profiles side by side w
   Gana 6, Bhakoot 7, Nadi 8) and a verdict
 - Side-by-side kundalis (North/South) for visual comparison
 - On-demand "Get detailed AI analysis" using the model picked in Ask AI Astrologer
+- The AI can pair any two saved profiles itself (`get_compatibility`, §93): Ashtakoota,
+  Dashakoota, Mangal dosha both sides, and each person's 7th house. In Ask, or over the API/MCP,
+  where a scoped token only ever sees partners inside its scope
 
 ## My Notebook
 
-Also here: **Astro-Journal** (`/journal`) — log life events against the dasha and transits running at the time; the AI can read it.
+Also here: **Astro-Journal** (`/journal`) — log life events against the dasha and transits running at the time; the AI can read it. Under the entries, **Patterns in your journal** (§93) groups them by the Maha/Antar period and by the houses Saturn (from the Moon) and Jupiter (from the Lagna) were in on each date, with an honest "too few to call a pattern" below eight entries. The AI reads the same grouping (`get_journal_patterns`), plus your past readings' verdicts grouped by the dasha then running.
 
 ### AI History (`/history`)
 

@@ -20,6 +20,7 @@ from .compute_points import PointsMixin
 from .compute_reference import ReferenceMixin
 from .compute_rectification import RectificationMixin
 from .compute_geo import GeoMixin
+from .compute_activation import ActivationMixin
 from . import compute_charts
 from . import compute_dashas
 from . import compute_panchanga
@@ -34,9 +35,10 @@ from . import compute_points
 from . import compute_reference
 from . import compute_rectification
 from . import compute_geo
+from . import compute_activation
 
 
-class AstrologyCompute(ChartsMixin, DashasMixin, PanchangaMixin, MuhurtaMixin, KpMixin, TajakaMixin, TransitsMixin, DigestsMixin, StrengthMixin, MatchMixin, PointsMixin, ReferenceMixin, RectificationMixin, GeoMixin):
+class AstrologyCompute(ChartsMixin, DashasMixin, PanchangaMixin, MuhurtaMixin, KpMixin, TajakaMixin, TransitsMixin, DigestsMixin, StrengthMixin, MatchMixin, PointsMixin, ReferenceMixin, RectificationMixin, GeoMixin, ActivationMixin):
     """Facade over the PyJHora engine — all compute entry points the web app uses.
 
     Composed from concern-scoped mixins (charts / dashas / panchanga / muhurta /
@@ -50,5 +52,5 @@ class AstrologyCompute(ChartsMixin, DashasMixin, PanchangaMixin, MuhurtaMixin, K
 # call sibling helpers as `AstrologyCompute.x(...)`, which resolves from their own
 # module globals at CALL time — so binding it here (after the class exists) keeps
 # those cross-module references working without touching a single body.
-for _mod in (compute_charts, compute_dashas, compute_panchanga, compute_muhurta, compute_kp, compute_tajaka, compute_transits, compute_digests, compute_strength, compute_match, compute_points, compute_reference, compute_rectification, compute_geo,):
+for _mod in (compute_charts, compute_dashas, compute_panchanga, compute_muhurta, compute_kp, compute_tajaka, compute_transits, compute_digests, compute_strength, compute_match, compute_points, compute_reference, compute_rectification, compute_geo, compute_activation,):
     _mod.AstrologyCompute = AstrologyCompute

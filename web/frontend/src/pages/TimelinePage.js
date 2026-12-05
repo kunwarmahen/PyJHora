@@ -187,6 +187,202 @@ const UpcomingPanel = ({ profileId, locale }) => {
   );
 };
 
+// "occupies" / "return" / "7th aspect" → a translated phrase. The engine's drishti
+// counts are the only free part, so they ride as an interpolated number.
+const howLabel = (t, how) => {
+  const m = /^(\d+)\w* aspect$/.exec(how || "");
+  if (m) return t("timeline.activation.aspect", { count: Number(m[1]), ordinal: true });
+  return t(`timeline.activation.how.${how}`, { defaultValue: how });
+};
+
+/**
+ * "When it activates" (§93) — the Parashari timing join: when Jupiter AND
+ * Saturn both work on a house (double transit), which natal grahas the slow
+ * planets occupy or aspect, and the dasha handover dates. Rows touching a running
+ * dasha lord are marked, because that is what makes a transit deliver.
+ */
+const ActivationPanel = ({ birthDetails, ayanamsa, locale }) => {
+  const { t } = useTranslation();
+  const ln = useLocalizeName();
+  const [months, setMonths] = useState(12);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!birthDetails) return;
+    let live = true;
+    setLoading(true);
+    setError("");
+    astrologyService
+      .getActivationWindows(birthDetails, { months, ayanamsa })
+      .then((r) => live && setData(r.data))
+      .catch((e) => live && setError(e?.response?.data?.detail || t("timeline.calcError")))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [birthDetails, months, ayanamsa, t]);
+
+  const via = (list) =>
+    (list || [])
+      .map((v) => `${howLabel(t, v.how)} ${t(`timeline.activation.on.${v.on}`)}`)
+      .join("; ");
+  const slow = (data?.activations || []).filter((a) => !a.fast_trigger);
+  const lvl = (l) => t(`timeline.activation.level.${l}`);
+  const actLinks = (links) =>
+    links.map((k) => `${ln(k.lord, "graha")} (${lvl(k.level)})`).join("; ");
+  const houseLinks = (links) =>
+    links
+      .map((k) =>
+        t(`timeline.activation.link.${k.relation}`, {
+          lord: ln(k.lord, "graha"),
+          levels: k.levels.map(lvl).join("/"),
+        })
+      )
+      .join("; ");
+
+  return (
+    <div className="fade-in">
+      <p className="card-note">{t("timeline.activation.intro")}</p>
+      <div className="page-controls">
+        <div className="controls-group">
+          <label className="control-label" htmlFor="act-months">
+            {t("timeline.activation.span")}
+          </label>
+          <select
+            id="act-months"
+            className="control-input"
+            value={months}
+            onChange={(e) => setMonths(Number(e.target.value))}
+          >
+            {[6, 12, 24, 36].map((m) => (
+              <option key={m} value={m}>
+                {t("timeline.activation.months", { count: m })}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <ErrorBanner message={error} />
+      {loading && !data ? (
+        <LoadingState message={t("timeline.activation.loading")} />
+      ) : data ? (
+        <>
+          <Card title={t("timeline.activation.doubleTitle")}>
+            <p className="card-note">{t("timeline.activation.doubleNote")}</p>
+            {!data.double_transit.length ? (
+              <p className="card-note">{t("timeline.activation.none")}</p>
+            ) : (
+              <div className="table-scroll">
+                <table className="data-table data-table--compact">
+                  <thead>
+                    <tr>
+                      <th>{t("timeline.activation.colHouse")}</th>
+                      <th>{t("timeline.activation.colWhen")}</th>
+                      <th>{t("timeline.activation.colJupiter")}</th>
+                      <th>{t("timeline.activation.colSaturn")}</th>
+                      <th>{t("timeline.activation.colDasha")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.double_transit.map((d) => (
+                      <tr key={`${d.house_from_lagna}-${d.start}`}>
+                        <td>
+                          {t("timeline.activation.house", {
+                            n: d.house_from_lagna,
+                            sign: ln(d.house_sign, "rasi"),
+                            lord: ln(d.house_lord, "graha"),
+                          })}
+                        </td>
+                        <td>
+                          {formatDate(d.start, locale)} – {formatDate(d.end, locale)}
+                        </td>
+                        <td>{via(d.jupiter)}</td>
+                        <td>{via(d.saturn)}</td>
+                        <td>{d.dasha_links.length ? <b>★ {houseLinks(d.dasha_links)}</b> : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          <Card title={t("timeline.activation.handoverTitle")}>
+            {!data.dasha_handovers.length ? (
+              <p className="card-note">{t("timeline.activation.noHandover")}</p>
+            ) : (
+              <ul className="ev-list">
+                {data.dasha_handovers.map((h) => (
+                  <li key={`${h.level}-${h.date}`} className="ev-row ev-row--neutral">
+                    <div className="ev-row__when">
+                      <span className="ev-row__date">{formatDate(h.date, locale)}</span>
+                      <span className="ev-row__kind">
+                        ◆ {t(`timeline.activation.level.${h.level}`)}
+                      </span>
+                    </div>
+                    <div className="ev-row__what">
+                      <div className="ev-row__title">
+                        {ln(h.from, "graha")} → {ln(h.to, "graha")}
+                      </div>
+                      <div className="ev-row__detail">
+                        {h.double_transit_active.length
+                          ? t("timeline.activation.handoverDouble", {
+                              houses: h.double_transit_active.join(", "),
+                            })
+                          : t("timeline.activation.handoverNoDouble")}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card title={t("timeline.activation.touchTitle")}>
+            <p className="card-note">{t("timeline.activation.touchNote")}</p>
+            <div className="table-scroll">
+              <table className="data-table data-table--compact">
+                <thead>
+                  <tr>
+                    <th>{t("timeline.activation.colTransit")}</th>
+                    <th>{t("timeline.activation.colNatal")}</th>
+                    <th>{t("timeline.activation.colWhen")}</th>
+                    <th>{t("timeline.activation.colDasha")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {slow.map((a, i) => (
+                    <tr key={i}>
+                      <td>
+                        {ln(a.transit, "graha")} · {howLabel(t, a.how)}
+                        {a.pass > 1 && ` (${t("timeline.activation.reentry")})`}
+                      </td>
+                      <td>
+                        {t("timeline.activation.natalIn", {
+                          planet: ln(a.natal, "graha"),
+                          count: a.house_from_lagna,
+                          ordinal: true,
+                        })}
+                      </td>
+                      <td>
+                        {formatDate(a.start, locale)} – {formatDate(a.end, locale)}
+                      </td>
+                      <td>{a.dasha_links.length ? <b>★ {actLinks(a.dasha_links)}</b> : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+          <p className="card-note">{t("timeline.activation.disclaimer")}</p>
+        </>
+      ) : null}
+    </div>
+  );
+};
+
 export const TimelinePage = () => {
   const navigate = useNavigate();
   const ln = useLocalizeName();
@@ -203,6 +399,7 @@ export const TimelinePage = () => {
     () => [
       { key: "timeline", label: t("timeline.tabs.timeline") },
       { key: "upcoming", label: t("timeline.tabs.upcoming") },
+      { key: "activation", label: t("timeline.tabs.activation") },
     ],
     [t]
   );
@@ -402,6 +599,10 @@ export const TimelinePage = () => {
           <Tabs tabs={tabs} active={tab} onChange={setTab} ariaLabel={t("timeline.title")} />
 
           {tab === "upcoming" && <UpcomingPanel profileId={selectedProfile?._id} locale={locale} />}
+
+          {tab === "activation" && (
+            <ActivationPanel birthDetails={birthDetails} ayanamsa={ayanamsa} locale={locale} />
+          )}
 
           {tab === "timeline" && (
             <>

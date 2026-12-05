@@ -352,10 +352,39 @@ async def _save_reading(user_id: str, *, source: str, title: str, text: str,
         print(f"Failed to persist reading ({source}): {e}")
 
 
+async def attach_profile_directory(user_id: str, birth_details: dict,
+                                   scope: Optional[list] = None) -> None:
+    """Hang the caller's saved profiles on `birth_details` as `_profiles`, so a
+    two-chart tool (`get_compatibility`, §93) can pair this chart with another
+    inside the sync dispatch. `scope` is an API token's profile allow-list
+    (None = all): a scoped token never sees a partner it isn't allowed. Ids,
+    profile names and birth data only — never echoed back by any tool except
+    the profile name."""
+    from database import database
+    out = []
+    try:
+        if database is not None:
+            docs = await database["saved_profiles"].find(
+                {"user_id": user_id}).sort("created_at", -1).to_list(200)
+            for d in docs:
+                pid = str(d["_id"])
+                bd = d.get("birth_details") or {}
+                if not bd.get("dob") or not bd.get("tob"):
+                    continue
+                if not api_tokens.profile_allowed(scope, pid):
+                    continue
+                out.append({"id": pid, "profile_name": d.get("profile_name") or "profile",
+                            "birth_details": bd})
+    except Exception as e:  # pragma: no cover - defensive
+        print(f"Failed to load profile directory for AI: {e}")
+    birth_details["_profiles"] = out
+
+
 async def attach_user_feedback(user_id: str, *,
                                birth_details: Optional[dict] = None,
                                chart_data: Optional[dict] = None,
-                               profile_id: Optional[str] = None) -> None:
+                               profile_id: Optional[str] = None,
+                               profile_scope: Optional[list] = None) -> None:
     """Hang this person's own reported life onto an AI request.
 
     Two things the chart cannot tell the model and only the user can: the
@@ -381,6 +410,7 @@ async def attach_user_feedback(user_id: str, *,
     if birth_details is not None:
         birth_details["_journal"] = entries
         birth_details["_outcomes"] = track
+        await attach_profile_directory(user_id, birth_details, profile_scope)
     if chart_data is not None and track:
         chart_data["track_record"] = track
 

@@ -2246,7 +2246,8 @@
     "disclaimer": "This is an indicative reading of the period, not a fated forecast — free will shapes how a period is lived.",
     "tabs": {
       "timeline": "Timeline",
-      "upcoming": "What's coming"
+      "upcoming": "What's coming",
+      "activation": "When it activates"
     },
     "upcoming": {
       "intro": "The dated things your chart has coming: period changes, Saturn's phases beginning and ending, slow planets changing sign, retrograde stations, and eclipses. Each one is counted from your own Lagna and Moon, so it says which house it touches.",
@@ -2263,7 +2264,57 @@
         "eclipse": "Eclipse"
       }
     },
-    "saturnMore": "Saturn's cycles in detail →"
+    "saturnMore": "Saturn's cycles in detail →",
+    "activation": {
+      "intro": "When does a part of your life switch on? Classical Vedic timing says a house delivers when Jupiter and Saturn both work on it at once — by sitting in it or casting their aspect on it or on its lord — and when the slow planets touch your natal planets. Rows marked ★ involve a planet whose dasha is running, which is what makes a transit actually deliver.",
+      "span": "Look ahead",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "loading": "Working out the activation windows…",
+      "doubleTitle": "Double transit (Jupiter + Saturn)",
+      "doubleNote": "Windows when Jupiter and Saturn both influence a house or the planet that rules it. Houses are counted from your Lagna.",
+      "none": "No double-transit window in this stretch.",
+      "colHouse": "House",
+      "colWhen": "When",
+      "colJupiter": "Jupiter",
+      "colSaturn": "Saturn",
+      "colDasha": "Running dasha",
+      "colTransit": "Transiting planet",
+      "colNatal": "Your planet",
+      "house": "{{n}} · {{sign}} (lord {{lord}})",
+      "how": {
+        "occupies": "sits on",
+        "return": "returns to its own place"
+      },
+      "on": {
+        "house": "the house",
+        "lord": "its lord"
+      },
+      "level": {
+        "Mahadasha": "Mahadasha",
+        "Antardasha": "Antardasha"
+      },
+      "link": {
+        "rules": "{{lord}} ({{levels}}) rules this house",
+        "occupies": "{{lord}} ({{levels}}) sits in this house"
+      },
+      "handoverTitle": "Dasha handovers",
+      "noHandover": "No Mahadasha or Antardasha changes in this stretch.",
+      "handoverDouble": "Double transit active on that day for houses {{houses}}",
+      "handoverNoDouble": "No double transit active on that day",
+      "touchTitle": "Slow planets touching your natal planets",
+      "touchNote": "Jupiter, Saturn, Rahu and Ketu sitting on or aspecting the sign of one of your birth planets. A re-entry is the same sign again after a retrograde.",
+      "reentry": "re-entry",
+      "disclaimer": "Transits only bring out what your birth chart promises and your dasha switches on. Read these windows alongside the chart, not on their own.",
+      "aspect_ordinal_one": "aspects ({{count}}st)",
+      "aspect_ordinal_two": "aspects ({{count}}nd)",
+      "aspect_ordinal_few": "aspects ({{count}}rd)",
+      "aspect_ordinal_other": "aspects ({{count}}th)",
+      "natalIn_ordinal_one": "natal {{planet}} in your {{count}}st",
+      "natalIn_ordinal_two": "natal {{planet}} in your {{count}}nd",
+      "natalIn_ordinal_few": "natal {{planet}} in your {{count}}rd",
+      "natalIn_ordinal_other": "natal {{planet}} in your {{count}}th"
+    }
   },
   "conditions": {
     "title": "Planetary Conditions",
@@ -2645,6 +2696,21 @@
       "loss": "Loss",
       "milestone": "Milestone",
       "other": "Other"
+    },
+    "patterns": {
+      "title": "Patterns in your journal",
+      "intro": "Your logged events grouped by the dasha period running on each date, and by the houses Saturn (from your Moon) and Jupiter (from your Lagna) were passing through.",
+      "byDasha": "By dasha period",
+      "bySaturn": "Saturn from your Moon",
+      "byJupiter": "Jupiter from your Lagna",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events",
+      "tooFew": "Too few events to call anything a pattern yet — keep logging and this becomes more telling.",
+      "caution": "A group of one or two is coincidence; only something that keeps repeating suggests a pattern. This is your own record, not a statistical study.",
+      "house_ordinal_one": "{{count}}st house",
+      "house_ordinal_two": "{{count}}nd house",
+      "house_ordinal_few": "{{count}}rd house",
+      "house_ordinal_other": "{{count}}th house"
     }
   },
   "lifeReport": {
@@ -2928,7 +2994,9 @@
       "connectByAddress": "Can I connect Gemini, ChatGPT or claude.ai with just the address, without a token?",
       "apiAccessProfiles": "Can I let an AI app see only some of my profiles?",
       "featPredictions": "What is a Topic Reading?",
-      "featStart": "What is the “Start here” page?"
+      "featStart": "What is the “Start here” page?",
+      "activationWindows": "Can the app tell me when a house of my chart switches on — marriage, a job change, a move?",
+      "journalPatterns": "Can the app show which periods brought my big life events?"
     },
     "a": {
       "aiAccurate": "It faithfully reports what the calculations say and interprets them in the tradition's own terms — the maths is real astronomy. Whether astrology itself predicts anything is a question this app can't settle for you. Please treat every reading as reflection, not instruction, and never as medical, legal or financial advice. AI models can also simply be wrong, and this one occasionally will be.",
@@ -3028,7 +3096,9 @@
       "connectByAddress": "Yes. In the app, add a custom connector (it may be called an MCP server or connected app) with this site's address followed by /mcp, which Settings → API access shows ready to copy. Leave any client ID and client secret boxes empty. The app opens a page here where you sign in, see which app is asking, choose which profiles it may see, and allow it. Nothing to copy or paste. This is the standard OAuth sign-in that Gemini requires. Behind the scenes the app gets its own token. It is listed under Settings → API access as a “Connected app”, and you revoke it there to disconnect. Everything else is the same as a token you make yourself: read-only, limited to the profiles you chose, and covered by your Settings → AI privacy choices.",
       "apiAccessProfiles": "Yes. When you create a token under Settings → API access, choose “All profiles, including ones you add later” (the default) or “Only the profiles I tick below” and tick one, two or as many as you like. The app then lists only those profiles, and any other profile looks to it as if it doesn't exist. Change it any time with Edit profiles next to the token. You don't need a new token, and the app picks up the change on its next request. With “All”, a profile you add tomorrow is visible straight away. With a list, new profiles stay hidden until you tick them.",
       "featPredictions": "An AI reading of your chart on just one area of life — your life path, career, relationships, health, wealth, education or travel — instead of everything at once. Pick the topic and the AI reads the houses, lords, yogas and running dasha that bear on it; for career it also checks the 10th house counted from the Ghati Lagna, the classical second opinion on rise in standing. Wealth is checked the same way from the Hora Lagna, and education against the D24, the divisional chart for learning. It sits with the Life Report and Full Report in Reports, and every reading is saved to your AI History. Health readings are astrology, not medical advice.",
-      "featStart": "The best first stop. It explains four things from your chart in everyday words: your Rising sign (Lagna — how you meet the world), your Moon sign (Rashi — your mind and feelings), your birth star (Nakshatra — the Moon's exact star group, with its traditional symbol and deity), and the chapter of life you're in now (your current dasha period and sub-period, with dates). Each card shows the Sanskrit name beside the plain one, so you'll recognise it on other pages. Nothing on it is written by the AI — it's worked out from your chart instantly — and if your birth time isn't known, it says what can't be stated without it instead of guessing. Underneath are a few questions you can send straight to the AI astrologer."
+      "featStart": "The best first stop. It explains four things from your chart in everyday words: your Rising sign (Lagna — how you meet the world), your Moon sign (Rashi — your mind and feelings), your birth star (Nakshatra — the Moon's exact star group, with its traditional symbol and deity), and the chapter of life you're in now (your current dasha period and sub-period, with dates). Each card shows the Sanskrit name beside the plain one, so you'll recognise it on other pages. Nothing on it is written by the AI — it's worked out from your chart instantly — and if your birth time isn't known, it says what can't be stated without it instead of guessing. Underneath are a few questions you can send straight to the AI astrologer.",
+      "activationWindows": "Yes. Open Life Timeline and switch to “When it activates”. It uses the classical double-transit rule: a house tends to deliver its results when Jupiter and Saturn both influence it at the same time, by sitting in it or aspecting it or its ruling planet. You get the dated windows for each house, the handover dates when your Mahadasha and Antardasha pass to the next planet, and the stretches when the slow planets sit on or aspect your birth planets, retrograde passes included. Anything that involves the planet whose dasha is running is starred, because a transit only delivers what the chart and the dasha already promise. The AI can use the same windows when you ask “when”.",
+      "journalPatterns": "Once you have logged events in the Astro-Journal, the journal page groups them by the dasha period that was running on each date and by the houses Saturn and Jupiter were passing through. It shows, for example, whether your career moves cluster in one planet's period. Treat it as your own testimony rather than statistics: a pattern means something only once it repeats. The AI can read the same grouping, along with how your past readings turned out."
     }
   },
   "arudhaAi": {

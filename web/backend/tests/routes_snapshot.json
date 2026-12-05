@@ -454,6 +454,14 @@
    "path:conversation_id*"
   ]
  },
+ "POST /api/astrology/activation-windows": {
+  "body": "BirthDetails",
+  "params": [
+   "query:ayanamsa",
+   "query:from_date",
+   "query:months"
+  ]
+ },
  "POST /api/astrology/almanac-analysis": {
   "body": "AlmanacAnalysisRequest",
   "params": []
@@ -1113,6 +1121,10 @@
  },
  "POST /api/journal": {
   "body": "JournalEntryRequest",
+  "params": []
+ },
+ "POST /api/journal/patterns": {
+  "body": "JournalPatternsRequest",
   "params": []
  },
  "POST /api/location/reverse": {

@@ -161,6 +161,9 @@ describe("dashboard search coverage", () => {
     "kota",
     "marriage",
     "gemstone",
+    "double transit",
+    "sandhi",
+    "journal patterns",
   ])("finds %s", (term) => {
     const { tiles: hits, subs } = searchFeatures(tiles, term, t);
     expect(hits.length + subs.length).toBeGreaterThan(0);

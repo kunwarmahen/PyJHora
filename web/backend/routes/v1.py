@@ -154,9 +154,10 @@ async def api_v1_run_tool(tool_name: str, req: ToolRunRequest, request: Request,
         # the user's profiles — including ones this token may not see.
         birth_details["_journal"] = []
         birth_details["_outcomes"] = []
+        await attach_profile_directory(current_user, birth_details, scope)
     else:
         await attach_user_feedback(current_user, birth_details=birth_details,
-                                   profile_id=req.profile_id)
+                                   profile_id=req.profile_id, profile_scope=scope)
     try:
         result = tool_registry.dispatch(
             tool_name, req.args or {}, birth_details,
@@ -167,5 +168,7 @@ async def api_v1_run_tool(tool_name: str, req: ToolRunRequest, request: Request,
         )
     except tool_registry.ToolError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    policy = await _api_privacy(current_user, birth_details)
+    # A two-chart tool brings a second person's birth data into play (§93).
+    partners = [p["birth_details"] for p in birth_details.get("_profiles") or []]
+    policy = await _api_privacy(current_user, birth_details, *partners)
     return {"tool": tool_name, "result": policy.redact_payload(result)}

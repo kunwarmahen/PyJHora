@@ -9212,3 +9212,50 @@ token alongside OAuth, include dynamic client registration, tokens last until re
   against the live site (register the six Google redirects → check → token): every step answered
   as expected except the token endpoint. NAS container logs need `sudo docker` (password),
   so they weren't reachable from a non-interactive session.
+
+## §93 Compatibility, Bhava Chalit, activation windows and journal patterns for the AI (owner ask 2026-12-04) — ✅ SHIPPED 2026-12-04
+
+Another LLM, looking only at the MCP tool list, suggested compatibility, a chalit check, a
+transit-to-natal window finder, dasha sandhi and journal correlation. Two already existed in the
+app but were never AI tools; the rest were new. Owner's call: all three steps, **Vedic only**
+(sign-based graha drishti, no Western orbs).
+
+- **Step 1: existing features exposed.** `get_compatibility` (Ashtakoota + Dashakoota + Mangal
+  both sides + each 7th house from `get_marriage_workspace`) and `get_bhava_chalit` (whole-sign
+  house beside cuspal bhava, `shifted` list). The partner is **another saved profile**: the
+  dispatch is sync, so `deps.attach_profile_directory` pre-hangs `_profiles` on birth_details
+  (same convention as `_journal`), filtered by the API token's profile scope. Called with no
+  `partner_profile_id` the tool lists the profiles it can pair with, so the model can find them
+  without being told. Ashtakoota is directional, so `this_person` (male/female) is required and
+  asked for. Only the partner's *profile name* is ever returned; v1 also adds the partner's birth
+  details to the privacy policy's `seen`.
+- **Step 2: `compute_activation.py` (new mixin) → `get_activation_windows`**, REST
+  `POST /api/astrology/activation-windows`, Timeline tab **When it activates**. Double transit
+  per house (Jupiter AND Saturn influence the house sign or its lord's natal sign; back-to-back
+  windows of one house are merged). Activations: Jupiter/Saturn/Rahu/Ketu/Mars occupying or
+  aspecting each natal graha's sign, with `pass` > 1 for a retrograde re-entry and Mars flagged
+  `fast_trigger`. Vimsottari Maha/Antar **handovers**, each with the double transits and slow
+  activations live that day. Every row carries structured `dasha_links` and is ranked
+  dasha-linked first. Drishti comes from **the engine's own `const.graha_drishti`** (nodes = 7th
+  only, the engine's choice). **No sandhi width is invented**: the texts give none, so a
+  handover is a date.
+- **Step 3: `get_journal_patterns`** + `POST /api/journal/patterns` + a *Patterns in your
+  journal* card on /journal. Groups entries by Maha, Maha/Antar, Saturn-from-Moon house and
+  Jupiter-from-Lagna house (recomputed per date, so entries saved before the dasha snapshot
+  existed count too), plus settled reading outcomes grouped by `running_then`. Below 8 entries
+  the note says it's too few for a pattern; it always says "testimony, not statistics".
+- **Trap caught by the test:** `get_bhava_chart`'s `lagna.sign_name` is the sign **bhava 1
+  starts in**, which a cusp can put a sign behind the ascendant (Cancer 6° → Gemini). The first
+  draft counted whole-sign houses from it and was one house off for every planet. The payload
+  now also carries `ascendant_sign_name` (additive, the UI's drawing is untouched).
+- **i18n:** compute emits structure, not sentences (`{"how","on"}`, `{"lord","level"}`), so the
+  UI renders it in Hindi. Ordinals use i18next `_ordinal_*` plurals: the first cut printed "3th".
+- Wired: `tools.py` (handlers, `ALWAYS_TOOLS`, `_DISPLAY`), `mcp/instructions.py` (new lines for
+  "when will X", two people, chalit), dashboard search sub-item `/timeline?tab=activation`,
+  Help/FAQ `activationWindows` + `journalPatterns` (en + hi), FEATURES.md, tool count 51 → 55.
+- Tests: `tests/test_activation_tools.py` (13). Every double-transit window is re-checked at its
+  midpoint against an independent ephemeris read; every handover lands on a real Vimsottari
+  boundary; whole-sign houses match the natal chart under all four cusp methods; compatibility
+  gives the same total from either side and leaks no partner birth data; the profile directory
+  honours token scope. Route snapshot +2. Backend suite and frontend (608) green. **Live run** on
+  the owner chart: both tabs render, no page errors.

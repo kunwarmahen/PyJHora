@@ -561,7 +561,7 @@ export const FEATURE_ALIASES = {
   compare: "compare two charts synastry side by side",
   rectify: "birth time correction rectification unknown time",
   learn: "quiz learn practice study lesson",
-  journal: "diary log events astro journal notes",
+  journal: "diary log events astro journal notes patterns correlation",
   advanced:
     "more all everything advanced tools arudha arudh aroodha pada padas upapada al ul" +
     " sarvashtakavarga bhinnashtakavarga bindu bindus longevity ayu ayurdaya planetary conditions" +
@@ -839,6 +839,14 @@ export const FEATURE_SUBITEMS = [
     to: "/timeline?tab=upcoming",
     keywords:
       "upcoming coming next events alerts forecast calendar when does my dasha change sade sati end ingress station retrograde eclipse reminders notify",
+  },
+  // §93 — double transit / activation windows, a Timeline tab
+  {
+    label: "When it activates (double transit)",
+    parent: "timeline",
+    to: "/timeline?tab=activation",
+    keywords:
+      "double transit activation windows jupiter saturn when will i marry timing house activated dasha sandhi handover dasha change chidra trigger gochara",
   },
   // ── Sensitive Points page: the three sub-tools (tab deep-links) ──
   {

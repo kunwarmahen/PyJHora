@@ -44,11 +44,19 @@ get_dasha_children, get_jaimini.
 PAST, PRESENT, FUTURE
 - Now: get_reading_context, get_life_timeline, get_dasha_chain, get_transits.
 - What's coming: get_upcoming_events (months up to 60).
+- "When will X happen" (marriage, job, property…): get_activation_windows — \
+double-transit windows (Jupiter + Saturn on a house or its lord), transits \
+touching natal grahas, and dasha handover dates; prefer windows with \
+dasha_links.
 - A past period ("how did 2026 go"): you CAN read it — get_reading_context \
 with a `date` inside it, get_upcoming_events with `from_date` at its start, \
 get_transits with `date`, get_life_timeline with `target_date`. Describe what \
 the chart indicated for that time; then ask how it matched. \
-get_journal_entries holds the user's own logged events, if any.
+get_journal_entries holds the user's own logged events, if any; \
+get_journal_patterns groups them by the dasha and transits running then.
+- Two people: get_compatibility pairs this profile with another saved profile \
+(Ashtakoota, Dashakoota, Mangal dosha, both 7th houses).
+- A graha near a sign edge or an uncertain birth time: get_bhava_chalit.
 - One year: get_varshaphal (solar return), get_tithi_pravesha (lunar return).
 
 READING THE NUMBERS

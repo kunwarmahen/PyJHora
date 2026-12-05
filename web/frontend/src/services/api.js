@@ -1091,6 +1091,14 @@ export const astrologyService = {
     ),
 
   // ---- Life timeline (dasha bands + Sade Sati + ingresses + eclipses) ----
+  // §93 — double transit + transit→natal activations + dasha handovers.
+  getActivationWindows: (
+    birthDetails,
+    { months = 12, fromDate, ayanamsa = DEFAULT_AYANAMSA } = {}
+  ) =>
+    api.post("/api/astrology/activation-windows", birthDetails, {
+      params: { months, from_date: fromDate || undefined, ayanamsa },
+    }),
   getLifeTimeline: (
     birthDetails,
     { yearsBefore = 10, yearsAfter = 10, ayanamsa = DEFAULT_AYANAMSA } = {}
@@ -1315,6 +1323,8 @@ export const astrologyService = {
   createJournal: (payload) => api.post("/api/journal", payload),
   updateJournal: (id, payload) => api.put(`/api/journal/${id}`, payload),
   deleteJournal: (id) => api.delete(`/api/journal/${id}`),
+  // §93 — logged events grouped by the dasha and Jupiter/Saturn houses then.
+  journalPatterns: (payload) => api.post("/api/journal/patterns", payload),
 
   // ---- Planetary strength (Shadbala + Bhava Bala + Vimsopaka) ----
   getStrength: (birthDetails, ayanamsa = DEFAULT_AYANAMSA) =>

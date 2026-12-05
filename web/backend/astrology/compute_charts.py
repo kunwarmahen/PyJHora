@@ -904,6 +904,10 @@ class ChartsMixin:
                 "method_label": method_label,
                 "method_note": method_note,
                 "lagna": lagna,
+                # `lagna.sign_name` is the sign bhava 1 is drawn in, which a cusp
+                # can put a sign behind the ascendant itself (Cancer 6° → bhava 1
+                # starts in Gemini). The whole-sign frame needs the real one (§93).
+                "ascendant_sign_name": ZODIAC_NAMES[asc_rasi],
                 "planets": planets,
                 "houses": houses,
             }

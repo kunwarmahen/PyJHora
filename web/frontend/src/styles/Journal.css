@@ -158,3 +158,19 @@
     min-width: unset;
   }
 }
+
+/* §93 — journal patterns */
+.jrn-patterns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-md, 1rem);
+}
+.jrn-patterns__head {
+  font-size: 0.95rem;
+  margin: 0 0 0.4rem;
+}
+.jrn-patterns__group ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}

@@ -244,6 +244,18 @@ export const HELP_SECTIONS = [
       { id: "digestWindowOverlap" },
       { id: "digestReadingShape" },
       { id: "eventAlerts", to: "/timeline?tab=upcoming" },
+      // §93 — double transit + dasha handovers, and the journal pattern join.
+      {
+        id: "activationWindows",
+        to: "/timeline?tab=activation",
+        keywords:
+          "double transit jupiter saturn activation timing when will i marry job change house activated dasha sandhi handover chidra gochara trigger",
+      },
+      {
+        id: "journalPatterns",
+        to: "/journal",
+        keywords: "journal patterns correlation which dasha events cluster life events statistics",
+      },
     ],
   },
   {

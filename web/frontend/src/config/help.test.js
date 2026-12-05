@@ -191,6 +191,9 @@ describe("help search coverage", () => {
     "checklist",
     "rahukaal",
     "yamagandam",
+    "double transit",
+    "sandhi",
+    "journal patterns",
   ])("finds %s", (term) => {
     const faq = filterHelp(term, text).flatMap((s) => s.items);
     const glossary = filterGlossary(term, GLOSSARY);
@@ -249,6 +252,8 @@ describe("help explains every capability in words", () => {
     "gemini",
     "calendar",
     "rahu kalam",
+    "double-transit",
+    "handover",
   ])("%s", (term) => {
     expect(prose).toContain(term);
   });

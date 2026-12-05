@@ -1788,6 +1788,34 @@ async def get_life_timeline(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.post("/api/astrology/activation-windows")
+async def get_activation_windows(
+    birth_details: BirthDetails,
+    months: int = 12,
+    from_date: Optional[str] = None,
+    ayanamsa: str = DEFAULT_AYANAMSA,
+    current_user: str = Depends(get_current_user),
+):
+    """§93 — double-transit windows per house (Jupiter + Saturn on a house or its
+    lord), transit→natal-graha activations by graha drishti, and Vimsottari
+    handovers. The window opens on the reader's today unless `from_date` is set."""
+    import timezones
+    try:
+        start = from_date or timezones.today_at_offset(
+            await viewer_tz(current_user, fallback=birth_details.timezone))
+        result = AstrologyCompute.get_activation_windows(
+            dob=birth_details.dob, tob=birth_details.tob, place=birth_details.place,
+            lat=birth_details.latitude, lon=birth_details.longitude,
+            tz=birth_details.timezone, months=months, from_date=start,
+            ayanamsa=ayanamsa)
+        if result.get("status") != "success":
+            raise HTTPException(status_code=400, detail=result.get("error", "Calculation failed"))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.post("/api/astrology/planet-conditions")
 async def get_planet_conditions(
     birth_details: BirthDetails,

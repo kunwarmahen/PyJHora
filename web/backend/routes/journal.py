@@ -55,6 +55,30 @@ async def list_journal(
     return {"entries": await journal.list_entries(current_user, profile_id),
             "categories": journal.CATEGORIES}
 
+class JournalPatternsRequest(BaseModel):
+    birth_details: BirthDetails
+    profile_id: Optional[str] = None
+    ayanamsa: Optional[str] = None
+
+
+@router.post("/api/journal/patterns")
+async def journal_patterns(
+    request: JournalPatternsRequest,
+    current_user: str = Depends(get_current_user),
+):
+    """§93 — the user's logged events grouped by the Vimsottari Maha/Antar and the
+    Jupiter/Saturn houses running on each date. Every entry for the profile,
+    not the 40 newest the AI tool is handed."""
+    entries = await journal.list_entries(current_user, request.profile_id)
+    bd = request.birth_details
+    result = AstrologyCompute.get_journal_patterns(
+        dob=bd.dob, tob=bd.tob, place=bd.place, entries=entries,
+        lat=bd.latitude, lon=bd.longitude, tz=bd.timezone,
+        ayanamsa=request.ayanamsa or DEFAULT_AYANAMSA)
+    if result.get("status") != "success":
+        raise HTTPException(status_code=400, detail=result.get("error", "Calculation failed"))
+    return result
+
 @router.post("/api/journal")
 async def create_journal(
     request: JournalEntryRequest,
