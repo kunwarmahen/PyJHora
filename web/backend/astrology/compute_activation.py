@@ -85,7 +85,7 @@ class ActivationMixin:
             from datetime import datetime, timedelta
             _set_ayanamsa(ayanamsa)
 
-            months = max(1, min(int(months or 12), 36))
+            months = max(1, min(int(months or 12), 60))
             start = datetime.strptime(from_date, "%Y-%m-%d") if from_date else datetime.now()
             end = start + timedelta(days=int(months * 30.44))
             start_iso, end_iso = start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d")
@@ -141,6 +141,13 @@ class ActivationMixin:
                 return out
 
             # ── Transit → natal graha activations ───────────────────────────
+            # Natal points a transit can touch: the nine grahas and the Lagna.
+            natal_points = dict(natal_sign)
+            natal_points["L"] = lagna
+
+            def point_name(q):
+                return "Lagna" if q == "L" else name(q)
+
             activations = []
             for p in _ACTIVATION_PLANETS:
                 seen_signs: Dict[int, int] = {}
@@ -149,7 +156,7 @@ class ActivationMixin:
                     s_iso, e_iso = iso(s), iso(e)
                     lords_then = running_lords(max(s_iso, start_iso), min(e_iso, end_iso))
                     for tsign, how in AstrologyCompute._influenced_signs(p, sign0).items():
-                        hit = [q for q, ns in natal_sign.items() if ns == tsign]
+                        hit = [q for q, ns in natal_points.items() if ns == tsign]
                         for q in hit:
                             if q == p and how == "occupies":
                                 kind = "return"
@@ -158,16 +165,16 @@ class ActivationMixin:
                             # The running dasha lord this touch involves —
                             # the transit itself, or the natal graha.
                             links = []
-                            for who in dict.fromkeys((name(p), name(q))):
+                            for who in dict.fromkeys((name(p), point_name(q))):
                                 for lvl in lords_then.get(who, []):
                                     links.append({"lord": who, "level": lvl})
                             activations.append({
                                 "transit": name(p),
-                                "natal": name(q),
+                                "natal": point_name(q),
                                 "how": kind,
                                 "natal_sign": ZODIAC_NAMES[tsign],
                                 "house_from_lagna": house_of(tsign),
-                                "natal_rules_houses": rules.get(name(q), []),
+                                "natal_rules_houses": rules.get(point_name(q), []),
                                 "start": s_iso, "end": e_iso,
                                 "began_before_window": s < jd_start,
                                 "pass": seen_signs[sign0],
@@ -270,6 +277,115 @@ class ActivationMixin:
                          "running dasha activates: weigh windows with dasha_links first. "
                          "'pass' > 1 means a retrograde re-entry into the same sign. "
                          "A handover's date is exact; no fixed sandhi width is assumed."),
+            }
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            return {"error": str(e), "status": "failed"}
+        finally:
+            _set_ayanamsa(DEFAULT_AYANAMSA)
+
+    @staticmethod
+    def get_dasha_sandhi(dob: str, tob: str, place: str,
+                         lat: Optional[float] = None, lon: Optional[float] = None,
+                         tz: Optional[float] = None, months: int = 24,
+                         from_date: Optional[str] = None, depth: int = 3,
+                         ayanamsa: str = DEFAULT_AYANAMSA) -> Dict:
+        """Vimsottari handovers ("sandhi") in a window, down to `depth` (1 Maha,
+        2 Antar, 3 Pratyantar). Each names both lords, what each rules and occupies
+        in the natal chart, and the double transits and slow-planet touches live on
+        the date — from `get_activation_windows`, so the two can never disagree.
+
+        A sandhi is reported as its exact date. The texts give no single width for
+        the junction, so none is assumed; a larger handover simply ranks higher."""
+        if not ENGINE_AVAILABLE:
+            return {"error": "Jyotir AI engine not available", "status": "failed"}
+        try:
+            from datetime import datetime, timedelta
+            months = max(1, min(int(months or 24), 60))
+            depth = max(1, min(int(depth or 3), 3))
+            start = datetime.strptime(from_date, "%Y-%m-%d") if from_date else datetime.now()
+            end = start + timedelta(days=int(months * 30.44))
+            start_iso, end_iso = start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d")
+            kw = dict(lat=lat, lon=lon, tz=tz, ayanamsa=ayanamsa)
+
+            act = AstrologyCompute.get_activation_windows(
+                dob, tob, place, months=months, from_date=start_iso, **kw)
+            if act.get("status") != "success":
+                return act
+            _set_ayanamsa(ayanamsa)
+
+            # Natal placements of each lord: houses ruled and the house occupied.
+            y, m, d = map(int, dob.split("-"))
+            tp = tob.split(":")
+            hh = int(tp[0]); mm = int(tp[1]) if len(tp) > 1 else 0
+            plat, plon = (lat, lon) if lat is not None and lon is not None else (13.0827, 80.2707)
+            place_obj = drik.Place(place, plat, plon, tz if tz is not None else 5.5)
+            natal = charts.rasi_chart(swe.julday(y, m, d, hh + mm / 60.0), place_obj)
+            lagna = natal[0][1][0]
+            occupies = {PLANET_NAMES[p]: (r - lagna) % 12 + 1
+                        for p, (r, _d) in natal[1:] if p in PLANET_NAMES}
+            rules: Dict[str, List[int]] = {}
+            for h in range(1, 13):
+                rules.setdefault(RASI_LORDS[(lagna + h - 1) % 12], []).append(h)
+
+            def lord_info(lo):
+                return {"lord": lo, "rules_houses": rules.get(lo, []),
+                        "occupies_house": occupies.get(lo)}
+
+            # Every period at each level, full precision from the engine. Only the
+            # branches overlapping the window are expanded.
+            def children(path):
+                r = AstrologyCompute.get_dasha_children(dob, tob, place, path, **kw)
+                return r.get("children") or []
+
+            mahas, _ = AstrologyCompute._vimsottari_periods(dob, tob, place, lat, lon, tz, ayanamsa)
+            levels = {1: [{"path": [r["lord"]], "start": r["start"], "end": r["end"]}
+                          for r in mahas]}
+            names = {1: "Mahadasha", 2: "Antardasha", 3: "Pratyantardasha"}
+            for lvl in range(2, depth + 1):
+                rows = []
+                for parent in levels[lvl - 1]:
+                    if parent["end"] < start_iso or parent["start"] > end_iso:
+                        continue
+                    rows += [{"path": c["path"], "start": c["start_date"], "end": c["end_date"]}
+                             for c in children(parent["path"])]
+                levels[lvl] = rows
+
+            sandhis = []
+            for lvl, rows in levels.items():
+                for prev, nxt in zip(rows, rows[1:]):
+                    b = nxt["start"]
+                    if not (start_iso <= b <= end_iso):
+                        continue
+                    # The deepest level at which the lords actually change: a new
+                    # Antar also starts a new Pratyantar, reported once, at the top.
+                    if lvl > 1 and prev["path"][:-1] != nxt["path"][:-1]:
+                        continue
+                    sandhis.append({
+                        "level": names[lvl], "date": b,
+                        "running_above": nxt["path"][:-1],
+                        "from": lord_info(prev["path"][-1]),
+                        "to": lord_info(nxt["path"][-1]),
+                        "double_transit_active": sorted({
+                            dt["house_from_lagna"] for dt in act["double_transit"]
+                            if dt["start"] <= b <= dt["end"]}),
+                        "slow_activations_active": [
+                            {"transit": a["transit"], "how": a["how"], "natal": a["natal"]}
+                            for a in act["activations"]
+                            if a["start"] <= b <= a["end"] and not a["fast_trigger"]],
+                    })
+            sandhis.sort(key=lambda r: (r["date"], list(names.values()).index(r["level"])))
+            return {
+                "status": "success",
+                "window": {"from": start_iso, "to": end_iso, "months": months},
+                "depth": names[depth],
+                "sandhis": sandhis,
+                "note": ("Each sandhi is the exact date one Vimsottari lord hands over "
+                         "to the next. Weigh a Mahadasha change above an Antardasha, "
+                         "and that above a Pratyantardasha. Read what the outgoing lord "
+                         "closes and the incoming lord opens through the houses each "
+                         "rules and occupies. No fixed sandhi width is assumed."),
             }
         except Exception as e:
             import traceback

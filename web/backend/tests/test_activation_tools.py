@@ -212,7 +212,65 @@ def test_profile_directory_honours_token_scope(monkeypatch):
 
 def test_new_tools_are_reachable():
     for n in ("get_compatibility", "get_bhava_chalit", "get_activation_windows",
-              "get_journal_patterns"):
+              "get_journal_patterns", "get_transit_natal_windows", "get_dasha_sandhi"):
         assert n in tool_registry.TOOLS
         assert n in tool_registry.ALWAYS_TOOLS
         assert n in tool_registry._DISPLAY
+
+
+# ── §93b: the focused lenses hosted clients look for by name ──────────────────
+def test_transit_natal_windows_filters_and_resolves_house_lords():
+    lord7 = tool_registry.dispatch(
+        "get_transit_natal_windows", {"natal_point": "lord_of_7", "months": 36},
+        dict(CHART1), current_tz=5.5)
+    # Taurus Lagna → 7th is Scorpio → Mars; both spellings resolve the same.
+    assert lord7["natal_point"] == "Mars" and lord7["natal_point_asked"] == "lord of house 7"
+    same = tool_registry.dispatch(
+        "get_transit_natal_windows", {"natal_point": "7th lord", "months": 36},
+        dict(CHART1), current_tz=5.5)
+    assert same["windows"] == lord7["windows"]
+    assert lord7["windows"] and all(w["natal"] == "Mars" for w in lord7["windows"])
+
+    sat = tool_registry.dispatch(
+        "get_transit_natal_windows", {"transit_planet": "Saturn", "natal_point": "Lagna",
+                                      "months": 36}, dict(CHART1), current_tz=5.5)
+    assert sat["windows"], sat
+    assert all(w["transit"] == "Saturn" and w["natal"] == "Lagna" for w in sat["windows"])
+    starts = [w["start"] for w in sat["windows"]]
+    assert starts == sorted(starts)
+
+
+def test_transit_natal_windows_reject_bad_input_and_explain_empty():
+    for bad in ({"transit_planet": "Sun"}, {"natal_point": "lord_of_13"},
+                {"natal_point": "Pluto"}):
+        with pytest.raises(tool_registry.ToolError):
+            tool_registry.dispatch("get_transit_natal_windows", bad, dict(CHART1),
+                                   current_tz=5.5)
+    # Saturn neither enters nor aspects Leo (natal Moon) before 2031.
+    r = tool_registry.dispatch(
+        "get_transit_natal_windows",
+        {"transit_planet": "Saturn", "natal_point": "Moon", "from_date": "2026-12-05",
+         "months": 48}, dict(CHART1), current_tz=5.5)
+    assert r["count"] == 0 and "empty_because" in r
+
+
+def test_dasha_sandhi_dates_are_real_boundaries_at_every_depth():
+    r = tool_registry.dispatch("get_dasha_sandhi",
+                               {"from_date": "2026-12-05", "months": 60, "depth": 3},
+                               dict(CHART1), current_tz=5.5)
+    assert "error" not in r, r
+    levels = {s["level"] for s in r["sandhis"]}
+    assert {"Antardasha", "Pratyantardasha"} <= levels
+    for s in r["sandhis"]:
+        assert s["from"]["lord"] != s["to"]["lord"] or s["level"] != "Mahadasha"
+        parent = s["running_above"]
+        kids = AstrologyCompute.get_dasha_children(
+            CHART1["dob"], CHART1["tob"], CHART1["place"], parent,
+            lat=CHART1["latitude"], lon=CHART1["longitude"],
+            tz=CHART1["timezone"])["children"] if parent else None
+        if kids:
+            assert s["date"] in {k["start_date"] for k in kids}, s
+    # depth=1 keeps only Mahadasha changes.
+    top = tool_registry.dispatch("get_dasha_sandhi", {"months": 60, "depth": 1},
+                                 dict(CHART1), current_tz=5.5)
+    assert all(s["level"] == "Mahadasha" for s in top["sandhis"])

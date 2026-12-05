@@ -99,7 +99,7 @@ model only supplies the genuinely free parameters.
 | `get_panchanga` | `get_panchanga` | `date?` |
 | `get_reading_context` (§91) | composes `get_transits` + dasha + vargas + events | `topic?`, `date?` |
 
-This was the first-cut set; the registry now holds 55 tools — `GET /api/v1/tools`
+This was the first-cut set; the registry now holds 57 tools — `GET /api/v1/tools`
 (or `tools.tool_catalog()`) is the live list.
 
 Design rules:

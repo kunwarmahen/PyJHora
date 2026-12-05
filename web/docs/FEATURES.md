@@ -933,7 +933,7 @@ copy of the Birth Chart positions and of the Transits table, no header, and it i
 
 ## Dasha & Timeline
 
-Also here: **Life Timeline** (`/timeline`) — one clickable axis with the Vimsottari bands, Saturn phases, ingresses and eclipses, and a **What's coming** tab with optional event alerts (§70), and a **When it activates** tab (§93): **double transit** windows (Jupiter and Saturn both occupying or aspecting a house or its lord, the K.N. Rao rule), the slow planets touching each natal graha by sign-based graha drishti (retrograde re-entries marked), and Mahadasha/Antardasha **handover** dates with what's active that day. Rows involving a running dasha lord are starred. The AI tool is `get_activation_windows`.
+Also here: **Life Timeline** (`/timeline`) — one clickable axis with the Vimsottari bands, Saturn phases, ingresses and eclipses, and a **What's coming** tab with optional event alerts (§70), and a **When it activates** tab (§93): **double transit** windows (Jupiter and Saturn both occupying or aspecting a house or its lord, the K.N. Rao rule), the slow planets touching each natal graha by sign-based graha drishti (retrograde re-entries marked), and Mahadasha/Antardasha **handover** dates with what's active that day. Rows involving a running dasha lord are starred. The AI tool is `get_activation_windows`; two narrower AI tools cut the same data by name — `get_transit_natal_windows` (one transiting planet on one natal point: a graha, the Lagna or a house lord, up to 60 months) and `get_dasha_sandhi` (every period junction down to Pratyantardasha, with what each lord rules and occupies).
 
 ### Dhasa Periods
 

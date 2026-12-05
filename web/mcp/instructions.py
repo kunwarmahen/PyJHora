@@ -47,7 +47,9 @@ PAST, PRESENT, FUTURE
 - "When will X happen" (marriage, job, property…): get_activation_windows — \
 double-transit windows (Jupiter + Saturn on a house or its lord), transits \
 touching natal grahas, and dasha handover dates; prefer windows with \
-dasha_links.
+dasha_links. For one pair ("when does Saturn aspect my Moon", "Jupiter on my \
+7th lord") use get_transit_natal_windows; for period changes down to \
+Pratyantardasha use get_dasha_sandhi.
 - A past period ("how did 2026 go"): you CAN read it — get_reading_context \
 with a `date` inside it, get_upcoming_events with `from_date` at its start, \
 get_transits with `date`, get_life_timeline with `target_date`. Describe what \

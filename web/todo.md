@@ -9259,3 +9259,28 @@ app but were never AI tools; the rest were new. Owner's call: all three steps, *
   gives the same total from either side and leaks no partner birth data; the profile directory
   honours token scope. Route snapshot +2. Backend suite and frontend (608) green. **Live run** on
   the owner chart: both tabs render, no page errors.
+
+### §93b Named lenses: transit-to-natal windows and dasha sandhi (owner relay 2026-12-05) — ✅ SHIPPED 2026-12-05
+
+The other LLM, re-reading the connector, still reported "no Transit-to-Natal Window Finder or
+Dasha Sandhi Radar". Both lived inside `get_activation_windows`, but hosted clients find tools by
+**name and keyword** (§91), so a capability folded into a differently named tool doesn't exist
+for them. Rather than aliases, two focused tools that each add something:
+
+- **`get_transit_natal_windows`**: filter by `transit_planet` (Jupiter/Saturn/Rahu/Ketu/Mars) and
+  `natal_point`: a graha, **`Lagna`** (new as a target, also in `get_activation_windows` now), or
+  a house lord as `lord_of_7` / `7th lord`, resolved from the Lagna. Up to 60 months (the cap went
+  36 → 60 for the parent too). An empty result says why (`empty_because`) instead of a bare `[]`.
+- **`get_dasha_sandhi`**: `AstrologyCompute.get_dasha_sandhi`, handovers at depth 1-3 (Maha → Antar
+  → **Pratyantar**, the new level), expanded only along branches overlapping the window via
+  `get_dasha_children`, so the dates are full precision. Each side carries rules/occupies houses;
+  the double transits and slow activations live that day come from `get_activation_windows`, so
+  the two tools can't disagree. A new Antar also starts a new Pratyantar; it's reported once, at
+  the higher level. Still no invented sandhi width.
+- MCP instructions name both; Help `activationWindows` answer (en + hi) says the AI can narrow to a
+  pair or list sandhis; tool count 55 → 57. No new page: the Timeline tab already shows the
+  Maha/Antar handovers and the touches. These are AI-facing cuts of the same data.
+- Tests (+3 in `test_activation_tools.py`, 16 total): house-lord resolution in both spellings,
+  filters hold, bad input is a ToolError, the empty case explains itself, and every sandhi date
+  at every depth is a real child-period start.
+

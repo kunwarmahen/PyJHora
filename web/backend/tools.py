@@ -1208,6 +1208,89 @@ def _activation_windows(bd, ayanamsa, months: int = 12,
     return r
 
 
+_GRAHAS = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu")
+
+
+def _resolve_natal_point(bd, ayanamsa, natal_point: str):
+    """'Venus' / 'Lagna' / 'lord_of_7' (or '7th lord') → the natal point's name,
+    plus what was asked for when it was a house lord."""
+    import re
+    raw = (natal_point or "").strip()
+    m = re.match(r"^(?:lord[_ ]of[_ ](\d{1,2})|(\d{1,2})(?:st|nd|rd|th)?[_ ]lord)$", raw, re.I)
+    if m:
+        h = int(m.group(1) or m.group(2))
+        if not 1 <= h <= 12:
+            raise ToolError("natal_point house must be 1-12.")
+        chart = AstrologyCompute.calculate_birth_chart(ayanamsa=ayanamsa, **_args(bd))
+        from astrology import ZODIAC_NAMES, RASI_LORDS
+        lagna = ZODIAC_NAMES.index(chart["lagna"]["sign_name"]) if "sign_name" in chart.get("lagna", {}) \
+            else chart["lagna"]["sign_num"] - 1
+        return RASI_LORDS[(lagna + h - 1) % 12], f"lord of house {h}"
+    for g in _GRAHAS + ("Lagna",):
+        if raw.lower() == g.lower():
+            return g, None
+    raise ToolError("natal_point must be a graha (e.g. 'Venus'), 'Lagna', or a house "
+                    "lord like 'lord_of_7'.")
+
+
+def _transit_natal_windows(bd, ayanamsa, transit_planet: Optional[str] = None,
+                           natal_point: Optional[str] = None, months: int = 24,
+                           current_tz: Optional[float] = None,
+                           from_date: Optional[str] = None, **_):
+    import timezones
+    tp = None
+    if transit_planet:
+        tp = next((g for g in ("Jupiter", "Saturn", "Rahu", "Ketu", "Mars")
+                   if g.lower() == str(transit_planet).strip().lower()), None)
+        if tp is None:
+            raise ToolError("transit_planet must be one of Jupiter, Saturn, Rahu, "
+                            "Ketu, Mars (the grahas slow enough to time by).")
+    target, asked = (None, None)
+    if natal_point:
+        target, asked = _resolve_natal_point(bd, ayanamsa, natal_point)
+    r = AstrologyCompute.get_activation_windows(
+        months=months,
+        from_date=(_check_date(from_date, "from_date")
+                   or timezones.today_at_offset(current_tz)),
+        ayanamsa=ayanamsa, **_args(bd))
+    if r.get("status") != "success":
+        return r
+    rows = [a for a in r["activations"]
+            if (tp is None or a["transit"] == tp) and (target is None or a["natal"] == target)]
+    rows.sort(key=lambda a: a["start"])
+    out = {"window": r["window"], "method": r["method"],
+           "transit_planet": tp or "Jupiter, Saturn, Rahu, Ketu, Mars",
+           "natal_point": target or "all grahas + Lagna",
+           "windows": rows[:80], "count": len(rows),
+           "note": ("Sign-based: a window runs while the transiting graha sits in, or "
+                    "casts graha drishti on, the natal point's sign — Parashari "
+                    "aspects, no orbs. 'pass' > 1 is a retrograde re-entry. Windows "
+                    "with dasha_links involve a running dasha lord and weigh most. "
+                    + _FOUNDATION_NOTE)}
+    if asked:
+        out["natal_point_asked"] = asked
+    if not rows:
+        out["empty_because"] = ("The transiting graha neither occupies nor aspects that "
+                                "sign in this window; widen `months` (up to 60).")
+    return out
+
+
+def _dasha_sandhi(bd, ayanamsa, months: int = 24, depth: int = 3,
+                  current_tz: Optional[float] = None,
+                  from_date: Optional[str] = None, **_):
+    import timezones
+    r = AstrologyCompute.get_dasha_sandhi(
+        months=months, depth=depth,
+        from_date=(_check_date(from_date, "from_date")
+                   or timezones.today_at_offset(current_tz)),
+        ayanamsa=ayanamsa, **_args(bd))
+    if r.get("status") != "success":
+        return r
+    r.pop("status", None)
+    r["foundation"] = _FOUNDATION_NOTE
+    return r
+
+
 def _journal_patterns(bd, ayanamsa, **_):
     entries = bd.get("_journal") or []
     outcomes = bd.get("_outcomes") or []
@@ -1947,11 +2030,52 @@ TOOLS: Dict[str, _Tool] = {t.name: t for t in [
         "at a past stretch.",
         {"type": "object", "properties": {
             "months": {"type": "integer", "default": 12,
-                       "description": "Window length in months (1-36)."},
+                       "description": "Window length in months (1-60)."},
             "from_date": {"type": "string",
                           "description": "YYYY-MM-DD the window starts; omit for today."}},
          "required": []},
         _activation_windows,
+    ),
+    _Tool(
+        "get_transit_natal_windows",
+        "Transit-to-natal window finder: the exact date ranges when a transiting "
+        "slow graha (Jupiter, Saturn, Rahu, Ketu or Mars) CONJOINS (occupies the "
+        "sign of) or ASPECTS by Vedic graha drishti a chosen natal point — a natal "
+        "planet, the Lagna, or a house lord ('lord_of_7') — including retrograde "
+        "re-entries. Use for 'when does Saturn hit my Moon', 'when does Jupiter "
+        "aspect my 7th lord', 'when is Rahu over my Lagna'. Both filters are "
+        "optional; omit both for every touch in the window.",
+        {"type": "object", "properties": {
+            "transit_planet": {"type": "string",
+                               "enum": ["Jupiter", "Saturn", "Rahu", "Ketu", "Mars"]},
+            "natal_point": {"type": "string",
+                            "description": "A graha ('Venus'), 'Lagna', or a house "
+                                           "lord as 'lord_of_N' (N = 1-12)."},
+            "months": {"type": "integer", "default": 24,
+                       "description": "Window length in months (1-60)."},
+            "from_date": {"type": "string",
+                          "description": "YYYY-MM-DD the window starts; omit for today."}},
+         "required": []},
+        _transit_natal_windows,
+    ),
+    _Tool(
+        "get_dasha_sandhi",
+        "Dasha sandhi radar: every Vimsottari handover (junction between two "
+        "periods) in a window — Mahadasha, Antardasha and Pratyantardasha changes — "
+        "each with the outgoing and incoming lord, the houses each rules and "
+        "occupies, and the double transits and slow-planet activations live on that "
+        "exact date. Use for 'when does my period change and what shifts', 'what "
+        "happens at the end of my Rahu dasha', or to time a transition.",
+        {"type": "object", "properties": {
+            "months": {"type": "integer", "default": 24,
+                       "description": "Window length in months (1-60)."},
+            "depth": {"type": "integer", "enum": [1, 2, 3], "default": 3,
+                      "description": "1 = Mahadasha only, 2 = + Antardasha, "
+                                     "3 = + Pratyantardasha."},
+            "from_date": {"type": "string",
+                          "description": "YYYY-MM-DD the window starts; omit for today."}},
+         "required": []},
+        _dasha_sandhi,
     ),
     _Tool(
         "get_journal_patterns",
@@ -2029,6 +2153,7 @@ ALWAYS_TOOLS: List[str] = [
     "get_kaala_chakra", "get_tripataki_chakra",
     "get_saturn_transits", "get_upcoming_events", "get_reading_context",
     "get_activation_windows", "get_bhava_chalit", "get_compatibility",
+    "get_transit_natal_windows", "get_dasha_sandhi",
     # get_nakshatra_profile / get_gochara_phala are section-toggled (SECTION_TOOL),
     # not always-on, so their Ask context chips can turn them off.
     "get_journal_entries", "get_reading_outcomes", "get_journal_patterns",
@@ -2089,6 +2214,8 @@ _DISPLAY: Dict[str, Dict[str, str]] = {
     "get_life_timeline":    {"label": "Life timeline (dasha + transits)", "category": "Timing"},
     "get_upcoming_events":  {"label": "What's coming (forward calendar)", "category": "Timing"},
     "get_activation_windows": {"label": "Activation windows (double transit + dasha handovers)", "category": "Timing"},
+    "get_transit_natal_windows": {"label": "Transit-to-natal windows (conjunction & aspect dates)", "category": "Timing"},
+    "get_dasha_sandhi":     {"label": "Dasha sandhi (period handovers to Pratyantardasha)", "category": "Timing"},
     "get_saturn_transits":  {"label": "Sade Sati & Saturn transits", "category": "Timing"},
     "get_dasha_chain":      {"label": "Running dasha periods",  "category": "Timing"},
     "get_dasha_children":   {"label": "Dasha sub-periods",      "category": "Timing"},
